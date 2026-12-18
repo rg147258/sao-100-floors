@@ -1,0 +1,4961 @@
+{
+  "format_version": "1.0",
+  "revision": "364-r2",
+  "language": "zh-Hant",
+  "title": "全塔共用系統架構健檢與模組化開發提案",
+  "status": "第 060 層提供的討論稿。23 項是提案方建議，未經全塔表決。未變更現行規範、驗收門檻或認領。",
+  "paired_guide": "2026-12-18_SAO-364-Guide.html",
+  "ai_assisted": true,
+  "ai_role": "Codex 協助靜態分析、資料對照、起草與檢查",
+  "proponent": "rg147258",
+  "source": {
+    "repository": "https://github.com/waterdolphinkiller/sao-100-floors/",
+    "audit_commit": "0e9f3d6dd0627a57e98bddb1e325a662418c767a",
+    "reference_check_commit": "9c4975a666268726efed3d1447b1c602ff980e51",
+    "comparison": "https://github.com/waterdolphinkiller/sao-100-floors/compare/0e9f3d6dd0627a57e98bddb1e325a662418c767a...9c4975a666268726efed3d1447b1c602ff980e51",
+    "comparison_result": "差異限三份根目錄 README、Discord 工作流程及 compose.yaml，受檢系統和樓層程式未變。",
+    "pr": "https://github.com/waterdolphinkiller/sao-100-floors/pull/364",
+    "pr_head": "5ee90d4bbfeee0b78324575671ffa2cf088faed9",
+    "guide": "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/integration/README.md",
+    "roadmap": "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/ROADMAP.md#L65",
+    "scope_check_date": "2026-12-18",
+    "discussions_as_of": "2026-12-18T19:36:00+08:00"
+  },
+  "review_limits": [
+    "本檔只供審議，不授權開發、發布、認領、改正式存檔或代簽。",
+    "S 是接入索引，X 是跨系統檢查，00 僅供導覽。S／E／G 驗收分層沿用 #364 草案。",
+    "以固定版本程式與原始規範查現況。新增功能及畫面名稱均為建議。optional_checks 依情境選用，不是排程前置。",
+    "連結與留言是證據，接手前重新查版號與認領狀態。權責只引用原公開資料，不能據此代派工。"
+  ],
+  "scope": {
+    "tree_files": 2438,
+    "systems_text": 120,
+    "shared_text": 49,
+    "systems_and_shared_lines": 36384,
+    "shared_binary_paths": {
+      "glb": 46,
+      "webp": 50,
+      "bin": 1
+    },
+    "lore_text": 6,
+    "templates_text": 9,
+    "demo_text": 585,
+    "primary_entries": 28,
+    "other_html": 10,
+    "nav_entries": 28,
+    "source": "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/app.js#L268-L297"
+  },
+  "checks": {
+    "guide_entries_verified": 21,
+    "seed_pinned_commit": "74c591b317b6819675f619f4853177eeb42bd236",
+    "seed_files_hash_match": 88,
+    "hud_node_tests_passed": 29,
+    "local_index_tests": {
+      "pass": 6,
+      "blocked": 1,
+      "cause": "WinError 1314，符號連結建立受限"
+    },
+    "ubuntu_ci": "https://github.com/waterdolphinkiller/sao-100-floors/actions/runs/50267102298",
+    "pages_success": "https://github.com/waterdolphinkiller/sao-100-floors/actions/runs/50267102151",
+    "not_verified": [
+      "逐層實機通關",
+      "手機效能與畫質",
+      "正式玩家檔案",
+      "跨層完整流程",
+      "世界包執行",
+      "二進位素材品質"
+    ]
+  },
+  "pr364_v04_baseline": {
+    "scope": "適用入口以合成資料，分有、無本層快照，各試三條路徑。唯讀略過寫入仍列未驗。",
+    "cases": [
+      "ID 欄按數字不觸發操作",
+      "正常進場換裝",
+      "標題直達 Boss"
+    ],
+    "expectation": "後兩者不得以本層預設覆蓋共用等級、Col、他層物品。",
+    "result": "PENDING",
+    "pilots": "補充測例，不能取代原有項目"
+  },
+  "proposals": {
+    "Q01": {
+      "choice": "A",
+      "topic": "編號和目錄要怎麼定？",
+      "label": "編號與目錄",
+      "proposal": "沿用 S、X 及英文路徑。00 只做導覽。",
+      "rationale": "沿用原索引和既有檢查工具，避免搬檔斷鏈。",
+      "ids": [
+        "00"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q02": {
+      "choice": "B",
+      "topic": "什麼是唯一可信來源？",
+      "label": "資料來源",
+      "proposal": "每個欄位只在一處維護，用格式規則檢查，再產生查表頁。",
+      "rationale": "數值改一次就能更新相關說明，避免複製多份。",
+      "ids": [
+        "00"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q03": {
+      "choice": "B",
+      "topic": "誰負責主存檔？",
+      "label": "玩家主檔",
+      "proposal": "沿 #386，用瀏覽器 IndexedDB 管主檔，支援 .sao.json 攜出。",
+      "rationale": "跨層操作由同一處寫入，避免互相覆蓋。",
+      "ids": [
+        "S06"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q04": {
+      "choice": "A",
+      "topic": "The Seed 可以寫什麼？",
+      "label": "引擎界線",
+      "proposal": "玩家資料與 The Seed 世界分開，只交換核准事件。",
+      "rationale": "引擎保有世界狀態與 NPC 記憶，不能任意重寫背包。",
+      "ids": [
+        "X01",
+        "S06"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q05": {
+      "choice": "B",
+      "topic": "舊檔與版本怎麼過渡？",
+      "label": "舊檔相容",
+      "proposal": "過渡期沿用 1.0，舊鍵只做受控匯入和鏡像。",
+      "rationale": "新主檔先提交，鏡像失敗可重試，舊鏡像不能蓋掉新資料。",
+      "ids": [
+        "S06"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q06": {
+      "choice": "C",
+      "topic": "既有 28 層怎麼適用？",
+      "label": "28 層遷移",
+      "proposal": "新層依功能接入，舊層先處理會改玩家資料的入口。",
+      "rationale": "保留等價自製功能，不替短篇原型增加門檻。",
+      "ids": [
+        "00",
+        "S06"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q07": {
+      "choice": "B",
+      "topic": "跨層程式依賴怎麼收斂？",
+      "label": "跨層借用",
+      "proposal": "先建共用入口，保留舊路徑轉接。",
+      "rationale": "先讓引用者有替代途徑，再考慮移動檔案。",
+      "ids": [
+        "S03",
+        "S05",
+        "S12"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q08": {
+      "choice": "B",
+      "topic": "什麼情況擋合併？",
+      "label": "合併條件",
+      "proposal": "擋下新引入的破壞性變更，既有警告分批處理。",
+      "rationale": "優先攔截遺失舊檔、重複發獎及共用入口消失。變更門檻另議。",
+      "ids": [
+        "00"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q09": {
+      "choice": "B",
+      "topic": "背包、倉庫與信物怎麼分？",
+      "label": "物品與信物",
+      "proposal": "背包、倉庫分開放，共用交易，信物另保護。",
+      "rationale": "信物不能誤賣、丟棄或分解，倉滿不扣物。",
+      "ids": [
+        "X04"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q10": {
+      "choice": "B",
+      "topic": "裝備和隨機屬性何時引入？",
+      "label": "裝備",
+      "proposal": "分開管理物品種類與每一件裝備，預留隨機屬性。",
+      "rationale": "同型兩把劍可有不同耐久，重讀不重抽。",
+      "ids": [
+        "X04"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q11": {
+      "choice": "A",
+      "topic": "STR／AGI 成長由誰決定？",
+      "label": "角色成長",
+      "proposal": "沿用自動成長。建議每級 3 點由系統分配，算法待 #315 討論。",
+      "rationale": "#315 和現行核心規格的說法需先對齊，不先開放自由配點。",
+      "ids": [
+        "X04"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q12": {
+      "choice": "B",
+      "topic": "劍技以什麼格式執行？",
+      "label": "劍技",
+      "proposal": "用毫秒記錄命中時點，保留舊名，衝突交作者裁定。",
+      "rationale": "避免不同幀率影響命中，不能只靠命中次數猜時間。",
+      "ids": [
+        "S11"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q13": {
+      "choice": "B",
+      "topic": "狀態效果及區域限制如何設定？",
+      "label": "狀態與區域",
+      "proposal": "共用效果與區域限制表，樓層例外須核准。",
+      "rationale": "#448 未決項先標示，禁止使用時不可扣物。",
+      "ids": [
+        "S11",
+        "X02"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q14": {
+      "choice": "B",
+      "topic": "畫面統一到哪裡？",
+      "label": "操作與介面",
+      "proposal": "統一輸入、焦點、彈窗和基本元件，保留各層美術。",
+      "rationale": "開選單不誤攻擊，返回一次只關最上層。",
+      "ids": [
+        "S02",
+        "S07",
+        "S08"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q15": {
+      "choice": "B",
+      "topic": "HCS 與 ACL 如何銜接？",
+      "label": "人形與生物",
+      "proposal": "HCS 管人形外觀，ACL 管生物。共用資產識別與動作事件，沿用 ACAL。",
+      "rationale": "保留自製角色及既有動作，不強迫所有樓層換模。",
+      "ids": [
+        "S03",
+        "S10",
+        "S12"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q16": {
+      "choice": "A",
+      "topic": "任務、商店和工坊共享到哪裡？",
+      "label": "任務與商店",
+      "proposal": "共用資格檢查、交易和領獎紀錄，故事與配方留各層。",
+      "rationale": "同一筆交易重試不會重複發獎或扣款。",
+      "ids": [
+        "X04",
+        "X05",
+        "X06"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q17": {
+      "choice": "A",
+      "topic": "要不要現在導入全塔連線？",
+      "label": "終局",
+      "proposal": "1～99 層維持離線，第 100 層先單人終戰，連線紀念另審。",
+      "rationale": "#387、#457 仍在討論。本機成績不作官方排名證明。",
+      "ids": [
+        "X09"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q18": {
+      "choice": "B",
+      "topic": "誰能改共用契約與接班？",
+      "label": "交接",
+      "proposal": "主責、替補與獨立覆核分開，破壞性改動由官方核准。",
+      "rationale": "人員與接任範圍須本人確認，提供意見不等於接案。",
+      "ids": [
+        "00"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q19": {
+      "choice": "A",
+      "topic": "編號怎麼細分",
+      "label": "功能名稱",
+      "proposal": "原編號後加功能名稱，例如 S03／人形換裝。",
+      "rationale": "方便查找，不另占官方編號。",
+      "ids": [
+        "00",
+        "S03"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q20": {
+      "choice": "B",
+      "topic": "哪些工作要等別人",
+      "label": "平行試作",
+      "proposal": "分組先用測試資料，正式寫入前再核對版本與權限。",
+      "rationale": "外觀試作不必等主存檔完成，尚未接通的項目保留待驗。",
+      "ids": [
+        "S03",
+        "S06"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q21": {
+      "choice": "C",
+      "topic": "第一輪先驗什麼",
+      "label": "第一輪案例",
+      "proposal": "人形、存檔各交一個可重現案例。",
+      "rationale": "分別查換裝連續性與跨層寫入，避免一個通過就兩個都算通過。",
+      "ids": [
+        "S03",
+        "S06"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q22": {
+      "choice": "B",
+      "topic": "我們承接到哪裡",
+      "label": "第 060 層分工",
+      "proposal": "060 主責 HCS 試作，提供跨組試填範例。",
+      "rationale": "存檔規則與其他工作回原討論確認，未替他人排期。",
+      "ids": [
+        "S03"
+      ],
+      "status": "proponent_recommendation"
+    },
+    "Q23": {
+      "choice": "A",
+      "topic": "先向官方提到哪裡",
+      "label": "提案位置",
+      "proposal": "#364 討論清單欄位，#441 保留人形技術細節。",
+      "rationale": "跨系統爭點回原串。若改全塔規則，另依官方流程提案。",
+      "ids": [
+        "00",
+        "S03"
+      ],
+      "status": "proponent_recommendation"
+    }
+  },
+  "decision_scope": "本輪只請討論 #364 可否收錄選填案例與分工依據。中大型變更依 ROADMAP 先開 Roadmap RFC Issue 或 rfcs/ 提案 PR，公開討論至少 72 小時，無強烈反對且獲社群共識後再合併。",
+  "existing_mapping": [
+    {
+      "index": "S01 進場",
+      "design_or_data": "玩家代號 sao_player_id，保存在瀏覽器",
+      "existing_logic": "link-start-login.js launchLinkStartLogin",
+      "existing_panel_or_demo": "過場與輸入框 link-start-demo.html",
+      "gap": "本機代號無法證明連線身分，重入策略需一致。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/link-start-login.js#L237",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/link-start-demo.html"
+      ],
+      "id": "S01"
+    },
+    {
+      "index": "S02 選單",
+      "design_or_data": "偏好由使用端提供，樣式 aincrad-ui/menu.css",
+      "existing_logic": "aincrad-ui/menu.js createMenu、syncSettings、paintVolume",
+      "existing_panel_or_demo": "settingsPanel 與 示範頁",
+      "gap": "頁面切換、彈窗優先及返回焦點仍由各層處理。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-ui/menu.css",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-ui/menu.js#L27",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-ui/index.html"
+      ],
+      "id": "S02"
+    },
+    {
+      "index": "S02 觸控 HUD",
+      "design_or_data": "aincrad-hud/layout-prefs.js loadPrefs、savePrefs、resetPrefs，方向與版位覆寫",
+      "existing_logic": "aincrad-hud/hud.js createTouchHud",
+      "existing_panel_or_demo": "控制介面展示 、aincrad-hud/hud.css",
+      "gap": "已有輸入元件，血條、狀態圖示及物品資料綁定另議。#355",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-hud/layout-prefs.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-hud/hud.js#L47",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-hud/index.html",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-hud/hud.css",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/355"
+      ],
+      "id": "S02"
+    },
+    {
+      "index": "S03 人形與動作",
+      "design_or_data": "characters/README.md 、templates/character-template.md 、CLIP_CATALOG、avatar/weapon-profiles.js",
+      "existing_logic": "avatar/kirito-rig.js loadKiritoAvatar、avatar/acal-compat.js resolveClipAlias、createClipCueClock、avatar/pose-fallback.js",
+      "existing_panel_or_demo": "動作展示 、F001/town-player.js",
+      "gap": "已有動作相容層。外觀分件、插槽與換裝存檔仍待 #441 、#384 、#406 。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/characters/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/character-template.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/avatar/weapon-profiles.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/avatar/kirito-rig.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/avatar/acal-compat.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/avatar/pose-fallback.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/avatar/index.html",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/town-player.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/441",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/384",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/406"
+      ],
+      "id": "S03"
+    },
+    {
+      "index": "S04 天空",
+      "design_or_data": "預設格式 、11 份樓層預設",
+      "existing_logic": "sky/sky-core.js AincradClock、validatePreset 與 sky/sky-render.js AincradSky、loadPreset",
+      "existing_panel_or_demo": "3D 天空與 Sky Lab",
+      "gap": "有程式和格式，預設數與接入層數不可互推。天文時間不能直接取代戰鬥計時。#305",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/sky/sky-preset.schema.json",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/sky/presets/index.json",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/sky/sky-core.js#L140",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/sky/sky-render.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/sky-lab/index.html",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/305"
+      ],
+      "id": "S04"
+    },
+    {
+      "index": "S05 渲染",
+      "design_or_data": "技術手冊 的效能及釋放條件",
+      "existing_logic": "F001/aincrad-lighting.js createAincradCinemaPipeline、F041/three.module.min.js",
+      "existing_panel_or_demo": "各層 3D 畫布",
+      "gap": "依賴路徑綁定示範樓層。畫質切換、資源釋放需版本化。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/TECH_STACK_AND_ENGINE_MANUAL.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/aincrad-lighting.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-041/three.module.min.js"
+      ],
+      "id": "S05"
+    },
+    {
+      "index": "S06 存檔",
+      "design_or_data": "save-schema.json v1.0、手冊 §8",
+      "existing_logic": "F015/world-data.js 、F032/storage.js 、F084/runtime/hud-audio.js 各有寫入",
+      "existing_panel_or_demo": "試玩匯出 、本層進度提示",
+      "gap": "共用交易、轉版、檔案預覽未見落在 shared。#386 尚待收斂。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/save-schema.json",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/TECH_STACK_AND_ENGINE_MANUAL.md#L512",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-015/world-data.js#L725",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-032/storage.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-084/runtime/hud-audio.js#L196",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-032/app.js#L354",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-060/game.js#L37",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/386"
+      ],
+      "id": "S06"
+    },
+    {
+      "index": "S07 語系",
+      "design_or_data": "手冊語系要求、模板 name_zh 與 name_en",
+      "existing_logic": "FLOOR_DEMOS 有 zh、en、ja 入口文案及查詢參數",
+      "existing_panel_or_demo": "官網導覽、樓層文字",
+      "gap": "入口翻譯不等於遊戲內完整翻譯。欠缺共用文字鍵、插值及回退驗證。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/app.js#L268"
+      ],
+      "id": "S07"
+    },
+    {
+      "index": "S08 輸入",
+      "design_or_data": "桌面 RFC 、控制器 adapter",
+      "existing_logic": "aincrad-hud/action-bridge.js createActionBridge、bindKeyboard",
+      "existing_panel_or_demo": "觸控 HUD、鍵盤焦點，見 F027/index.html",
+      "gap": "輸入橋可用，跨面板鎖定與離場時清除按鍵需一併規範。#297",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/rfcs/0004-unified-desktop-input.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/aincrad-hud/action-bridge.js#L14",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-027/index.html",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/297"
+      ],
+      "id": "S08"
+    },
+    {
+      "index": "S09 聲音",
+      "design_or_data": "templates/audio-template.md 、audio/README.md",
+      "existing_logic": "audio/bgm-player.js BgmCrossfader，另有 F001/audio-engine.js 、F001/town-audio.js",
+      "existing_panel_or_demo": "選單音量與場景聲音",
+      "gap": "曲目淡入淡出已有實作，場景退出和多路音量未見單一管理入口。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/audio-template.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/audio/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/audio/bgm-player.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/audio-engine.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/town-audio.js"
+      ],
+      "id": "S09"
+    },
+    {
+      "index": "S10 生物與 NPC",
+      "design_or_data": "ACL v0.1 、引用草案",
+      "existing_logic": "scripts/validate_creatures.py 、scripts/acl_relations.py 為資料檢查，F084/runtime/combat-ai.js 為樓層行為",
+      "existing_panel_or_demo": "怪物、NPC 實體，由各層呈現",
+      "gap": "生物定義可驗，掉落結算及任務事件仍需接線。建議共用資產 ID 與動作事件，人形和生物各自適配。#286",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/creatures/creature.schema.json",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/creature-catalog/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/scripts/validate_creatures.py",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/scripts/acl_relations.py",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-084/runtime/combat-ai.js#L11",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/286"
+      ],
+      "id": "S10"
+    },
+    {
+      "index": "S11 戰鬥・技能・Boss",
+      "design_or_data": "核心 §3 、combat/README.md 、skills/README.md 、bosses/README.md 、templates/boss-template.md",
+      "existing_logic": "F001/palette.js mountBar、readSlot、highlight 與 F001/practice.js createPractice，另見 F084 createCombat",
+      "existing_panel_or_demo": "技能列、練習畫面與各層 Boss 頁",
+      "gap": "樓層原型不能保證統一傷害、命中時序、仇恨、尾刀及掉落。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/CORE_MECHANICS_SPEC.md#L37",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/combat/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/skills/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/bosses/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/boss-template.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/palette.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/practice.js"
+      ],
+      "id": "S11"
+    },
+    {
+      "index": "S12 模型與資產",
+      "design_or_data": "ART_DIRECTION_BIBLE.md 、assets/models/manifest.yaml 、models/manifest.json",
+      "existing_logic": "models/rig-loader.js loadModelFromUrl、autoRigFromUrl 與 F001/env-model-loader.js 、F001/town-assets.js",
+      "existing_panel_or_demo": "模型檢視 、主城場景",
+      "gap": "模型清冊與瀏覽器投影需核對 ID、授權、版本、失敗替代和卸載。#326",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/ART_DIRECTION_BIBLE.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/assets/models/manifest.yaml",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/models/manifest.json",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/models/rig-loader.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/env-model-loader.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-001/town-assets.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/models/index.html",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/326"
+      ],
+      "id": "S12"
+    },
+    {
+      "index": "X01 內容轉換",
+      "design_or_data": "templates/environment-template.yaml zone_id、physics、climate，對照 world-pack.yaml",
+      "existing_logic": "cardinal/convert_floors.py 、cardinal/CONVERSION.md 、cardinal/UPSTREAM.json",
+      "existing_panel_or_demo": "工具輸出，無遊戲面板",
+      "gap": "F001 示範轉換。其餘層須另驗，不能以檔案存在當成引擎已讀入。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/environment-template.yaml",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/world-pack.yaml",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/cardinal/convert_floors.py",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/cardinal/CONVERSION.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/cardinal/UPSTREAM.json"
+      ],
+      "id": "X01"
+    },
+    {
+      "index": "X02 地圖與區域",
+      "design_or_data": "核心 §5 四類區域、templates/floor-template.md",
+      "existing_logic": "F084/runtime/controls-camera.js 等單層控制",
+      "existing_panel_or_demo": "樓層地圖與移動視角",
+      "gap": "區域資格、迷霧與反結晶判定未見共用服務。#415 #448",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/CORE_MECHANICS_SPEC.md#L85",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/floor-template.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-084/runtime/controls-camera.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/415",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/448"
+      ],
+      "id": "X02"
+    },
+    {
+      "index": "X03 轉移與離場",
+      "design_or_data": "progression.current_floor、unlocked_floors",
+      "existing_logic": "解鎖邏輯 和各頁的重入、清理程式",
+      "existing_panel_or_demo": "各層轉移門、暫停、返回",
+      "gap": "缺跨場景切換、失敗復原和共用資源最後釋放規則的統一實作。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-015/game.js#L2213"
+      ],
+      "id": "X03"
+    },
+    {
+      "index": "X04 成長",
+      "design_or_data": "經驗與 HP 、十幕曲線",
+      "existing_logic": "樓層資料驗證 與各層算式",
+      "existing_panel_or_demo": "樓層等級、血條",
+      "gap": "檢查曲線不會執行升級。STR／AGI、體力與耐久見 #315 。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/CORE_MECHANICS_SPEC.md#L11",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/progression-curve.yaml",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/scripts/validate_floors.py",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/315"
+      ],
+      "id": "X04"
+    },
+    {
+      "index": "X04 背包與裝備",
+      "design_or_data": "items/README.md 、12 類武器 、templates/item-template.md 、inventory",
+      "existing_logic": "背包合併 與 個別快照",
+      "existing_panel_or_demo": "各層物品與裝備顯示",
+      "gap": "堆疊、單件編號、倉庫、詞綴、強化與信物保護未形成共用交易。#409",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/items/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/items/WEAPONS_AND_GEAR_SPEC.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/item-template.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-015/world-data.js#L725",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-084/runtime/hud-audio.js#L238",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/409"
+      ],
+      "id": "X04"
+    },
+    {
+      "index": "X05 經濟與生活",
+      "design_or_data": "Col、base_price_col、幕別價格、素材與住宿",
+      "existing_logic": "市集試作 、樓層材料",
+      "existing_panel_or_demo": "市集、樓層店舖",
+      "gap": "缺扣款、扣料、產物與收據同筆完成的服務。#410 #411 #412 #413 #417",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-032/state.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-015/world-data.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/410",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/411",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/412",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/413",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/417"
+      ],
+      "id": "X05"
+    },
+    {
+      "index": "X06 任務與互動",
+      "design_or_data": "templates/quest-template.md quest_id、prerequisites、world_flags_set",
+      "existing_logic": "F060/game.js 劇情狀態及 局部旗標",
+      "existing_panel_or_demo": "旅行工具與故事畫面",
+      "gap": "跨層前置、領獎防重與中斷恢復待統一。#414 #416",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/quest-template.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-060/game.js",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-015/world-data.js#L770",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-060/index.html",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/414",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/416"
+      ],
+      "id": "X06"
+    },
+    {
+      "index": "X07 公會與生存",
+      "design_or_data": "guilds/README.md 、templates/guild-template.md 、guild_id、cursor_color",
+      "existing_logic": "本層生命與永久死亡記錄",
+      "existing_panel_or_demo": "隊伍、死亡及封存面板未見共用版",
+      "gap": "公會設定不代表連線公會。先分離探索復活、硬核封存、夥伴與游標。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/guilds/README.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/guild-template.md",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-084/runtime/hud-audio.js#L241"
+      ],
+      "id": "X07"
+    },
+    {
+      "index": "X08 官網站點",
+      "design_or_data": "站點入口與文字",
+      "existing_logic": "docs/sao-vfx.js initSaoVfx",
+      "existing_panel_or_demo": "站點通知、光標及碎片效果",
+      "gap": "不應整包引入遊戲，防重掛監聽及網站路徑耦合。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/app.js#L268",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/sao-vfx.js"
+      ],
+      "id": "X08"
+    },
+    {
+      "index": "X09 終局",
+      "design_or_data": "手冊 §8.2 、#387 、#457",
+      "existing_logic": "本版共用端未見可驗證的連線裁決服務",
+      "existing_panel_or_demo": "終局大殿屬設計方向",
+      "gap": "本機通關紀錄可改，不能直接作競賽證明。全塔 Online 仍是提案。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/TECH_STACK_AND_ENGINE_MANUAL.md#L523",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/387",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/457"
+      ],
+      "id": "X09"
+    }
+  ],
+  "observations": [
+    {
+      "finding": "共用程式反向依賴樓層",
+      "observed": "avatar/kirito-rig.js 預設角色和備援 GLB 均指向 F001。avatar/weapon-profiles.js 的武器目錄也在 F001。",
+      "risk_and_proposal": "新舊路徑先並存。把資產定位移到清冊，對主要模型失效與兩條路徑同時失效各測一次。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/avatar/kirito-rig.js#L124",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/shared/avatar/weapon-profiles.js#L12"
+      ]
+    },
+    {
+      "finding": "同一劍技兩套數據",
+      "observed": "核心範例 sword-vertical-square、熟練 200、硬直 620 ms、hits 為四筆時間事件。招式草案 vertical_square、150、0.6 秒、hits 為數字 4，另列 60 fps 幀數。templates/skill-template.md 也是數字。",
+      "risk_and_proposal": "0.6 秒等於 600 ms，差 20 ms，另有武器代碼差。先決定權威版本，建立別名。不可只換單位、用命中數猜時間點或自行取平均。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/CORE_MECHANICS_SPEC.md#L41",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/skills/sword-skills/vertical-square.md#L2",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/templates/skill-template.md"
+      ]
+    },
+    {
+      "finding": "成長規則尚有歧義",
+      "observed": "核心 §1 明寫自動上升、沒有自由配點。#315 維護者回覆提出每級 3 點，仍在徵詢。",
+      "risk_and_proposal": "點數總額與玩家能否分配是兩件事。未裁定前保留現行行為，不先上配點 UI 或回算舊檔。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/CORE_MECHANICS_SPEC.md#L15",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/315"
+      ]
+    },
+    {
+      "finding": "結晶限制範圍",
+      "observed": "核心 §5 明列禁轉移，X04 要無效時不扣物。#448 討論是否擴及其他種類。",
+      "risk_and_proposal": "先以區域與結晶種類逐格列允許、禁止、待定，未定項不要擴大禁令。UI 與實際扣物共用同一判斷。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/CORE_MECHANICS_SPEC.md#L88",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/integration/README.md#L141",
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/448"
+      ]
+    },
+    {
+      "finding": "舊檔寫入與隔離試玩並存",
+      "observed": "F015/world-data.js 合併舊物品及本層旗標，但 F015/game.js 另寫同鍵並指定 Green。F032/portable.js 有訪客分支。F084/runtime/hud-audio.js 寫本層快照。",
+      "risk_and_proposal": "F015 兩條寫入都要覆蓋測試，尤其非綠游標。F032 vale032.market／slots／trial 與 F084 sao-floor-084／slots／active 不能整份匯成主檔。尚無證據顯示真實玩家已遺失資料。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-015/world-data.js#L725",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-015/game.js#L2198",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-032/portable.js#L131",
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/docs/demos/floor-084/runtime/hud-audio.js#L229"
+      ]
+    }
+  ],
+  "floor_scan": {
+    "method": "檔案中出現字面引用的樓層數／可從本層 index.html 沿固定 JS 路徑追到的樓層數。統計單位為樓層。未追蹤跨層間接載入、動態拼接或執行時分支。引用無法證明功能通過，未直接引用也可能有等價實作。",
+    "filter": "掃描樓層 HTML、JS、MJS、TS，略過 tests、vendor、壓縮庫和部分註解。從本層主入口沿 script、import、from、new URL 字面 JS 檔名追蹤。每個命中項按檔案收錄第一處。",
+    "hit_tuple": [
+      "repo_path",
+      "line_1_based",
+      "reachable_by_local_static_chain"
+    ],
+    "missing_key": "未直接命中",
+    "legend": {
+      "登入": "共用進場程式",
+      "選單": "共用系統選單",
+      "HUD": "觸控介面",
+      "橋接": "輸入橋",
+      "天空": "sky-core 或 sky-render",
+      "化身": "avatar 內 JS",
+      "骨架": "models/rig-loader.js",
+      "音樂": "audio/bgm-player.js",
+      "跨層引用": "其他樓層的 JS 相對路徑",
+      "本機鍵": "localStorage，可只涉及偏好",
+      "IDB": "indexedDB",
+      "舊鍵": "sao_save_state",
+      "攜出": ".sao.json 字串"
+    },
+    "counts": {
+      "登入": {
+        "any_file": 22,
+        "entry_chain": 22
+      },
+      "選單": {
+        "any_file": 6,
+        "entry_chain": 5
+      },
+      "HUD": {
+        "any_file": 2,
+        "entry_chain": 2
+      },
+      "橋接": {
+        "any_file": 2,
+        "entry_chain": 2
+      },
+      "天空": {
+        "any_file": 11,
+        "entry_chain": 10
+      },
+      "化身": {
+        "any_file": 1,
+        "entry_chain": 1
+      },
+      "骨架": {
+        "any_file": 1,
+        "entry_chain": 1
+      },
+      "音樂": {
+        "any_file": 9,
+        "entry_chain": 9
+      },
+      "跨層引用": {
+        "any_file": 19,
+        "entry_chain": 18
+      },
+      "本機鍵": {
+        "any_file": 19,
+        "entry_chain": 18
+      },
+      "IDB": {
+        "any_file": 2,
+        "entry_chain": 2
+      },
+      "舊鍵": {
+        "any_file": 1,
+        "entry_chain": 1
+      },
+      "攜出": {
+        "any_file": 1,
+        "entry_chain": 1
+      }
+    },
+    "by_floor": {
+      "001": {
+        "選單": [
+          [
+            "docs/demos/floor-001/town-ui.js",
+            4,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-001/town-world.js",
+            26,
+            true
+          ]
+        ],
+        "化身": [
+          [
+            "docs/demos/floor-001/town-player.js",
+            4,
+            true
+          ]
+        ],
+        "骨架": [
+          [
+            "docs/demos/floor-001/glb-rig-loader.js",
+            16,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-001/town-audio.js",
+            11,
+            true
+          ],
+          [
+            "docs/demos/floor-001/audio-engine.js",
+            9,
+            false
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-001/palette.js",
+            12,
+            true
+          ],
+          [
+            "docs/demos/floor-001/practice.js",
+            8,
+            true
+          ],
+          [
+            "docs/demos/floor-001/town-ui.js",
+            55,
+            true
+          ],
+          [
+            "docs/demos/floor-001/town-world.js",
+            384,
+            true
+          ],
+          [
+            "docs/demos/floor-001/boss.html",
+            1356,
+            false
+          ]
+        ]
+      },
+      "003": {
+        "登入": [
+          [
+            "docs/demos/floor-003/index.html",
+            82,
+            true
+          ]
+        ]
+      },
+      "005": {
+        "天空": [
+          [
+            "docs/demos/floor-005/world.js",
+            6,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-005/world.js",
+            8,
+            true
+          ]
+        ]
+      },
+      "007": {
+        "登入": [
+          [
+            "docs/demos/floor-007/index.html",
+            556,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-007/index.html",
+            673,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-007/index.html",
+            243,
+            true
+          ],
+          [
+            "docs/demos/floor-007/lighting.js",
+            162,
+            true
+          ],
+          [
+            "docs/demos/floor-007/shared-props.js",
+            41,
+            true
+          ],
+          [
+            "docs/demos/floor-007/gallery/gallery.js",
+            3,
+            false
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-007/index.html",
+            336,
+            true
+          ],
+          [
+            "docs/demos/floor-007/casino.js",
+            62,
+            true
+          ],
+          [
+            "docs/demos/floor-007/life-skills.js",
+            32,
+            true
+          ]
+        ]
+      },
+      "010": {
+        "登入": [
+          [
+            "docs/demos/floor-010/index.html",
+            1427,
+            true
+          ]
+        ],
+        "HUD": [
+          [
+            "docs/demos/floor-010/index.html",
+            1435,
+            true
+          ]
+        ],
+        "橋接": [
+          [
+            "docs/demos/floor-010/index.html",
+            1435,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-010/index.html",
+            87,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-010/index.html",
+            87,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-010/index.html",
+            5,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-010/index.html",
+            285,
+            true
+          ]
+        ]
+      },
+      "011": {
+        "登入": [
+          [
+            "docs/demos/floor-011/index.html",
+            244,
+            true
+          ]
+        ]
+      },
+      "015": {
+        "登入": [
+          [
+            "docs/demos/floor-015/world-ui.js",
+            11,
+            true
+          ]
+        ],
+        "選單": [
+          [
+            "docs/demos/floor-015/world-ui.js",
+            10,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-015/world-assets.js",
+            13,
+            true
+          ],
+          [
+            "docs/demos/floor-015/game.js",
+            20,
+            false
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-015/world-data.js",
+            585,
+            true
+          ],
+          [
+            "docs/demos/floor-015/world-ui.js",
+            64,
+            true
+          ],
+          [
+            "docs/demos/floor-015/boss.html",
+            1243,
+            false
+          ],
+          [
+            "docs/demos/floor-015/game.js",
+            2198,
+            false
+          ]
+        ],
+        "舊鍵": [
+          [
+            "docs/demos/floor-015/world-data.js",
+            8,
+            true
+          ],
+          [
+            "docs/demos/floor-015/world-ui.js",
+            653,
+            true
+          ],
+          [
+            "docs/demos/floor-015/boss.html",
+            1195,
+            false
+          ],
+          [
+            "docs/demos/floor-015/game.js",
+            2198,
+            false
+          ]
+        ]
+      },
+      "016": {
+        "登入": [
+          [
+            "docs/demos/floor-016/game.js",
+            3,
+            true
+          ],
+          [
+            "docs/demos/floor-016/boss.html",
+            30,
+            false
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-016/game.js",
+            3,
+            true
+          ],
+          [
+            "docs/demos/floor-016/boss.html",
+            30,
+            false
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-016/game.js",
+            8,
+            true
+          ],
+          [
+            "docs/demos/floor-016/boss.html",
+            67,
+            false
+          ]
+        ]
+      },
+      "020": {
+        "登入": [
+          [
+            "docs/demos/floor-020/index.html",
+            1226,
+            true
+          ],
+          [
+            "docs/demos/floor-020/3d.html",
+            3638,
+            false
+          ]
+        ],
+        "選單": [
+          [
+            "docs/demos/floor-020/3d.html",
+            2286,
+            false
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-020/3d.html",
+            2002,
+            false
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-020/index.html",
+            408,
+            true
+          ],
+          [
+            "docs/demos/floor-020/3d.html",
+            3415,
+            false
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-020/3d.html",
+            3258,
+            false
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-020/index.html",
+            240,
+            true
+          ],
+          [
+            "docs/demos/floor-020/3d.html",
+            230,
+            false
+          ]
+        ]
+      },
+      "027": {
+        "登入": [
+          [
+            "docs/demos/floor-027/index.html",
+            83,
+            true
+          ]
+        ],
+        "選單": [
+          [
+            "docs/demos/floor-027/index.html",
+            355,
+            true
+          ]
+        ],
+        "HUD": [
+          [
+            "docs/demos/floor-027/index.html",
+            1242,
+            true
+          ]
+        ],
+        "橋接": [
+          [
+            "docs/demos/floor-027/index.html",
+            1242,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-027/index.html",
+            6,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-027/index.html",
+            83,
+            true
+          ]
+        ]
+      },
+      "028": {
+        "登入": [
+          [
+            "docs/demos/floor-028/main.js",
+            30,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-028/main.js",
+            7,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-028/index.html",
+            121,
+            true
+          ],
+          [
+            "docs/demos/floor-028/main.js",
+            8,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-028/boss.js",
+            9,
+            true
+          ],
+          [
+            "docs/demos/floor-028/main.js",
+            6,
+            true
+          ],
+          [
+            "docs/demos/floor-028/menu.js",
+            5,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-028/index.html",
+            120,
+            true
+          ],
+          [
+            "docs/demos/floor-028/craft.js",
+            10,
+            true
+          ],
+          [
+            "docs/demos/floor-028/scent-rules.js",
+            117,
+            true
+          ]
+        ]
+      },
+      "030": {
+        "登入": [
+          [
+            "docs/demos/floor-030/index.html",
+            167,
+            true
+          ],
+          [
+            "docs/demos/floor-030/boss.html",
+            175,
+            false
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-030/world-assets.js",
+            4,
+            true
+          ],
+          [
+            "docs/demos/floor-030/world-engine.js",
+            5,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-030/index.html",
+            156,
+            true
+          ],
+          [
+            "docs/demos/floor-030/world-data.js",
+            73,
+            true
+          ],
+          [
+            "docs/demos/floor-030/boss.html",
+            166,
+            false
+          ]
+        ]
+      },
+      "032": {
+        "登入": [
+          [
+            "docs/demos/floor-032/app.js",
+            13,
+            true
+          ]
+        ],
+        "選單": [
+          [
+            "docs/demos/floor-032/app.js",
+            12,
+            true
+          ],
+          [
+            "docs/demos/floor-032/shared-ui.js",
+            2,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-032/sky.js",
+            3,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-032/sound.js",
+            2,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-032/app.js",
+            4,
+            true
+          ],
+          [
+            "docs/demos/floor-032/avatar.js",
+            3,
+            true
+          ],
+          [
+            "docs/demos/floor-032/shared-ui.js",
+            3,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-032/shared-ui.js",
+            152,
+            true
+          ],
+          [
+            "docs/demos/floor-032/storage.js",
+            8,
+            true
+          ]
+        ],
+        "IDB": [
+          [
+            "docs/demos/floor-032/storage.js",
+            7,
+            true
+          ]
+        ],
+        "攜出": [
+          [
+            "docs/demos/floor-032/app.js",
+            354,
+            true
+          ],
+          [
+            "docs/demos/floor-032/save-labels.js",
+            11,
+            true
+          ]
+        ]
+      },
+      "034": {
+        "登入": [
+          [
+            "docs/demos/floor-034/main.js",
+            4,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-034/main.js",
+            5,
+            true
+          ],
+          [
+            "docs/demos/floor-034/town.js",
+            2485,
+            true
+          ]
+        ]
+      },
+      "040": {
+        "跨層引用": [
+          [
+            "docs/demos/floor-040/humanoid.js",
+            3,
+            true
+          ],
+          [
+            "docs/demos/floor-040/interior.js",
+            5,
+            true
+          ],
+          [
+            "docs/demos/floor-040/roam.js",
+            5,
+            true
+          ],
+          [
+            "docs/demos/floor-040/world.js",
+            3,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-040/hunting.js",
+            14,
+            true
+          ],
+          [
+            "docs/demos/floor-040/practice.mjs",
+            6,
+            true
+          ]
+        ]
+      },
+      "041": {
+        "本機鍵": [
+          [
+            "docs/demos/floor-041/mio.js",
+            131,
+            true
+          ]
+        ]
+      },
+      "045": {
+        "登入": [
+          [
+            "docs/demos/floor-045/index.html",
+            50,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-045/gardens.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-045/landscape.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-045/market.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-045/world.js",
+            2,
+            true
+          ]
+        ]
+      },
+      "047": {
+        "登入": [
+          [
+            "docs/demos/floor-047/js/core/shared-modules.js",
+            16,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-047/js/systems/sky-bridge.js",
+            20,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-047/js/systems/audio.js",
+            16,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-047/js/core/shared-modules.js",
+            31,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-047/js/systems/audio.js",
+            188,
+            true
+          ],
+          [
+            "docs/demos/floor-047/js/systems/boss.js",
+            35,
+            true
+          ],
+          [
+            "docs/demos/floor-047/js/systems/expansion.js",
+            21,
+            true
+          ]
+        ]
+      },
+      "049": {
+        "本機鍵": [
+          [
+            "docs/demos/floor-049/game.js",
+            45,
+            false
+          ],
+          [
+            "docs/demos/floor-049/i18n.js",
+            17,
+            false
+          ],
+          [
+            "docs/demos/floor-049/selftest.js",
+            70,
+            false
+          ]
+        ]
+      },
+      "055": {
+        "登入": [
+          [
+            "docs/demos/floor-055/js/core/shared-modules.js",
+            16,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-055/js/systems/sky-bridge.js",
+            20,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-055/js/systems/audio.js",
+            130,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-055/js/core/shared-modules.js",
+            31,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-055/js/systems/audio.js",
+            148,
+            true
+          ],
+          [
+            "docs/demos/floor-055/js/systems/boss.js",
+            90,
+            true
+          ],
+          [
+            "docs/demos/floor-055/js/systems/expansion.js",
+            43,
+            true
+          ]
+        ]
+      },
+      "056": {
+        "登入": [
+          [
+            "docs/demos/floor-056/js/core/shared-modules.js",
+            16,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-056/js/systems/sky-bridge.js",
+            20,
+            true
+          ]
+        ],
+        "音樂": [
+          [
+            "docs/demos/floor-056/js/systems/audio.js",
+            330,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-056/js/core/shared-modules.js",
+            31,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-056/js/systems/audio.js",
+            215,
+            true
+          ],
+          [
+            "docs/demos/floor-056/js/systems/boss.js",
+            175,
+            true
+          ],
+          [
+            "docs/demos/floor-056/js/systems/minigames.js",
+            25,
+            true
+          ]
+        ]
+      },
+      "058": {
+        "登入": [
+          [
+            "docs/demos/floor-058/index.html",
+            120,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-058/world.js",
+            1,
+            true
+          ]
+        ]
+      },
+      "059": {
+        "登入": [
+          [
+            "docs/demos/floor-059/index.html",
+            270,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-059/danac-nature.js",
+            12,
+            true
+          ],
+          [
+            "docs/demos/floor-059/danac-town.js",
+            15,
+            true
+          ],
+          [
+            "docs/demos/floor-059/danac-world.js",
+            13,
+            true
+          ]
+        ]
+      },
+      "060": {
+        "登入": [
+          [
+            "docs/demos/floor-060/shared.js",
+            2,
+            true
+          ]
+        ],
+        "選單": [
+          [
+            "docs/demos/floor-060/shared.js",
+            1,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-060/game.js",
+            21,
+            true
+          ],
+          [
+            "docs/demos/floor-060/street-journal.js",
+            402,
+            true
+          ],
+          [
+            "docs/demos/floor-060/system.js",
+            11,
+            true
+          ],
+          [
+            "docs/demos/floor-060/terrace.js",
+            824,
+            true
+          ],
+          [
+            "docs/demos/floor-060/town-desk.js",
+            45,
+            true
+          ],
+          [
+            "docs/demos/floor-060/trail.js",
+            58,
+            true
+          ]
+        ]
+      },
+      "068": {
+        "登入": [
+          [
+            "docs/demos/floor-068/main.js",
+            7,
+            true
+          ]
+        ],
+        "跨層引用": [
+          [
+            "docs/demos/floor-068/main.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-068/materials.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-068/monument.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-068/old-city.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-068/traveler.js",
+            2,
+            true
+          ],
+          [
+            "docs/demos/floor-068/world.js",
+            2,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-068/main.js",
+            69,
+            true
+          ],
+          [
+            "docs/demos/floor-068/routes.js",
+            105,
+            true
+          ]
+        ]
+      },
+      "076": {
+        "跨層引用": [
+          [
+            "docs/demos/floor-076/index.html",
+            1731,
+            true
+          ]
+        ],
+        "本機鍵": [
+          [
+            "docs/demos/floor-076/index.html",
+            2620,
+            true
+          ]
+        ]
+      },
+      "080": {
+        "登入": [
+          [
+            "docs/demos/floor-080/index.html",
+            159,
+            true
+          ]
+        ],
+        "天空": [
+          [
+            "docs/demos/floor-080/index.html",
+            161,
+            true
+          ]
+        ]
+      },
+      "084": {
+        "登入": [
+          [
+            "docs/demos/floor-084/runtime/index.js",
+            11,
+            true
+          ],
+          [
+            "docs/demos/floor-084/offline.js",
+            4,
+            false
+          ],
+          [
+            "docs/demos/floor-084/src/index.ts",
+            14,
+            false
+          ]
+        ],
+        "IDB": [
+          [
+            "docs/demos/floor-084/runtime/hud-audio.js",
+            196,
+            true
+          ],
+          [
+            "docs/demos/floor-084/src/hud-audio.ts",
+            197,
+            false
+          ]
+        ]
+      }
+    }
+  },
+  "save_probes": {
+    "standard": "JSON Schema Draft 2020-12",
+    "schema_url": "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/save-schema.json",
+    "method": "每次複製 baseline，只替換或新增一個頂層或點分隔欄位。path 為 null 時用原樣。空背包裝備案例僅檢查參照，所有權規則待定。",
+    "baseline": {
+      "schema_version": "1.0",
+      "player": {
+        "handle": "probe",
+        "level": 1,
+        "exp": 0,
+        "hp": 10,
+        "hp_max": 10,
+        "col": 0,
+        "cursor_color": "Green"
+      },
+      "progression": {
+        "current_floor": 1,
+        "unlocked_floors": [
+          1
+        ],
+        "cleared_bosses": []
+      },
+      "inventory": {
+        "equipped": {},
+        "items": [],
+        "crystals": {}
+      },
+      "world_flags": {}
+    },
+    "cases": [
+      {
+        "name": "基準檔",
+        "field": "無",
+        "outcome": "接受",
+        "next_check": "基準可讀",
+        "path": null,
+        "replace_or_add": null,
+        "schema_accepts": true
+      },
+      {
+        "name": "負數 Col",
+        "field": "player.col",
+        "outcome": "拒絕",
+        "next_check": "格式已擋",
+        "path": "player.col",
+        "replace_or_add": -1,
+        "schema_accepts": false
+      },
+      {
+        "name": "未知游標色",
+        "field": "player.cursor_color",
+        "outcome": "拒絕",
+        "next_check": "格式已擋",
+        "path": "player.cursor_color",
+        "replace_or_add": "Purple",
+        "schema_accepts": false
+      },
+      {
+        "name": "數量 0",
+        "field": "inventory.items",
+        "outcome": "拒絕",
+        "next_check": "格式已擋",
+        "path": "inventory.items",
+        "replace_or_add": [
+          {
+            "item_id": "a",
+            "qty": 0
+          }
+        ],
+        "schema_accepts": false
+      },
+      {
+        "name": "強化 +16",
+        "field": "inventory.items",
+        "outcome": "拒絕",
+        "next_check": "格式已擋",
+        "path": "inventory.items",
+        "replace_or_add": [
+          {
+            "item_id": "a",
+            "qty": 1,
+            "enhance_level": 16
+          }
+        ],
+        "schema_accepts": false
+      },
+      {
+        "name": "版本 1.1",
+        "field": "schema_version",
+        "outcome": "拒絕",
+        "next_check": "先轉版，不能直接改版本號",
+        "path": "schema_version",
+        "replace_or_add": "1.1",
+        "schema_accepts": false
+      },
+      {
+        "name": "HP 11 超過上限 10",
+        "field": "player.hp",
+        "outcome": "接受",
+        "next_check": "數值服務比較兩欄",
+        "path": "player.hp",
+        "replace_or_add": 11,
+        "schema_accepts": true
+      },
+      {
+        "name": "重複解鎖 [1,1]",
+        "field": "progression.unlocked_floors",
+        "outcome": "接受",
+        "next_check": "集合去重或 uniqueItems",
+        "path": "progression.unlocked_floors",
+        "replace_or_add": [
+          1,
+          1
+        ],
+        "schema_accepts": true
+      },
+      {
+        "name": "目前層 2 未解鎖",
+        "field": "progression.current_floor",
+        "outcome": "接受",
+        "next_check": "進度服務查授權，試玩走獨立規則",
+        "path": "progression.current_floor",
+        "replace_or_add": 2,
+        "schema_accepts": true
+      },
+      {
+        "name": "空背包卻裝備 missing",
+        "field": "inventory.equipped",
+        "outcome": "接受",
+        "next_check": "先定義已穿戴物是否離開背包，再比對所有權",
+        "path": "inventory.equipped",
+        "replace_or_add": {
+          "main_hand": "missing"
+        },
+        "schema_accepts": true
+      },
+      {
+        "name": "旗標無命名空間",
+        "field": "world_flags",
+        "outcome": "接受",
+        "next_check": "交易須驗樓層與可寫命名空間",
+        "path": "world_flags",
+        "replace_or_add": {
+          "unknown": true
+        },
+        "schema_accepts": true
+      },
+      {
+        "name": "額外根欄位",
+        "field": "key_items",
+        "outcome": "接受",
+        "next_check": "允許額外欄位不代表已驗信物結構",
+        "path": "key_items",
+        "replace_or_add": [
+          {}
+        ],
+        "schema_accepts": true
+      }
+    ]
+  },
+  "proposed_services": [
+    {
+      "priority_and_domain": "P0　00 共用登錄與資料字典",
+      "proposed_service": "ContractRegistry.resolve(id, version) 讀現有索引與各域格式，產生欄位、列舉和相依清單。",
+      "proposed_panel": "無遊戲畫面，供 CI 和作者查詢",
+      "acceptance": "重複 ID、無效別名、遺失匯出、依賴循環必須指出來源，不能靜默通過。"
+    },
+    {
+      "priority_and_domain": "P0　S06／X03 存檔、轉版、跨層",
+      "proposed_service": "SaveService.read、previewImport、commit、export 與 ProgressionService.unlock。域服務組出獎勵，單層只寫本層命名空間。",
+      "proposed_panel": "SavePanel、MigrationPreview、ConflictDialog，掛在既有 createMenu",
+      "acceptance": "雙分頁、失敗回復、舊版往返、唯讀試玩、重送領獎。其他樓層未知欄位保持原值。"
+    },
+    {
+      "priority_and_domain": "P0　X04 物品與容器",
+      "proposed_service": "ItemCatalog.resolve、InventoryService.transfer／grant。共用 bag、warehouse、信物政策和單件裝備所有權。倉庫先定介面，不強開功能。",
+      "proposed_panel": "BagPanel、ItemDetail、WarehousePanel 共用格位與比較卡",
+      "acceptance": "滿倉不扣物、重送不複製、未知物保留、信物不能賣或分解。結晶數量只認一處。"
+    },
+    {
+      "priority_and_domain": "P0　S02／07／08 畫面流程",
+      "proposed_service": "PanelManager.open／back、InputContext、TextService。沿用 createMenu、createActionBridge，統一焦點、返回、語系與暫停。",
+      "proposed_panel": "共用 ConfirmDialog、Toast、Loading、Error，重用 settingsPanel 與 createTouchHud",
+      "acceptance": "對話中不攻擊，Esc 只退最上層，關閉還原焦點。觸控轉向及失焦無殘留輸入，缺字有回退。"
+    },
+    {
+      "priority_and_domain": "P0　S03／05／09／12 依賴與生命週期",
+      "proposed_service": "AssetResolver、SceneScope.acquire／dispose。先包裝 F001、041、010 的穩定入口，沿用 rig-loader、BgmCrossfader。",
+      "proposed_panel": "沿用載入畫面、模型展示與設定",
+      "acceptance": "各進退三輪，監聽、音訊、計時與資源引用回基線，單層卸載不破壞另一位持有者。"
+    },
+    {
+      "priority_and_domain": "P1　X04／S11 數值與戰鬥",
+      "proposed_service": "StatsService.derive、CombatService.resolveHit、SkillTimeline。先決議曲線與招式版本，再分離呈現與判定。",
+      "proposed_panel": "StatsPanel、SkillPanel、BossBar，重用 F001 技能列經驗",
+      "acceptance": "同輸入在 30／60／120 fps 下的命中次數、順序及傷害一致。驗等級差邊界、尾刀只發一次。"
+    },
+    {
+      "priority_and_domain": "P1　S11／X02 狀態效果及區域",
+      "proposed_service": "EffectService.apply／tick／dispel 與 ZonePolicy.canUse。定疊層、刷新、免疫、離場和存讀行為。",
+      "proposed_panel": "EffectStrip、EffectDetail、禁用原因提示",
+      "acceptance": "相同時間步進結果相同，暫停不偷跑。解毒不清除無關效果，禁止使用時庫存不變。"
+    },
+    {
+      "priority_and_domain": "P1　X04／05 裝備與強化",
+      "proposed_service": "EquipmentService.equip／repair／enhance，AffixResolver 只在核准後開放隨機詞綴。與外觀分離。",
+      "proposed_panel": "EquipmentPanel、ComparePanel、ForgePreview",
+      "acceptance": "同型兩劍可追溯，失敗不重扣、讀檔不重抽、外觀替換不改攻擊。探索與硬核分開。"
+    },
+    {
+      "priority_and_domain": "P1　X02／03／06 任務與地圖",
+      "proposed_service": "QuestService.advance／claim、InteractionService、TravelService。共享旗標與資格，故事留樓層。",
+      "proposed_panel": "QuestLog、DialoguePanel、InteractPrompt、MapPanel",
+      "acceptance": "中斷恢復、跨層接續、重入不重領。未解鎖拒轉移，F100 無下一層。"
+    },
+    {
+      "priority_and_domain": "P1　S03／10 人形與生物",
+      "proposed_service": "AvatarAdapter 接 HCS 外觀、ACAL 動作與掛點，CreatureAdapter 讀 ACL。共享模型 ID 與事件，不互寫骨架。",
+      "proposed_panel": "原角色展示加裝備預覽，捏臉另走 #441",
+      "acceptance": "缺掛點有回退、重播不重發命中、缺外觀不影響存檔與怪物 AI。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/issues/441"
+      ]
+    },
+    {
+      "priority_and_domain": "P2　X05／07 經濟、生活與關係",
+      "proposed_service": "ShopService.quote／buy、CraftService、PartyService、DeathPolicy，先單機 NPC。",
+      "proposed_panel": "ShopPanel、CraftPanel、PartyPanel、封存確認",
+      "acceptance": "報價過期重算、交易失敗不扣款，死亡封存只測合成副本。"
+    },
+    {
+      "priority_and_domain": "P2　X01／09 世界與終局",
+      "proposed_service": "WorldEventAdapter 驗證世界包事件，FinaleGateway 預設關閉。不預建全塔伺服器。",
+      "proposed_panel": "跨界提示、離線終章，若核准才做線上紀念",
+      "acceptance": "無網路仍能走本機流程，拒絕未知世界版本、重播事件與將本機結果當競賽證明。"
+    }
+  ],
+  "data_dictionary": [
+    {
+      "domain": "玩家與進度",
+      "existing_or_example": "schema_version 固定字串 1.0。level 1–150、熟練度 0–1000、樓層 1–100，cursor_color 為 Green、Orange、Red。",
+      "proposed_contract": "Save 管版本與修訂號，Progression 管解鎖集合與通關，Stats 管 hp 不超上限。玩家代號和存檔槽位分開。"
+    },
+    {
+      "domain": "旗標與任務",
+      "existing_or_example": "world_flags 的值限布林、字串、數字。模板有 quest_id、cross_floor_thread。",
+      "proposed_contract": "本層 flag_fNNN_*、floorNNN_world 先整合舊名如 f084_story。任務狀態建議 locked／active／completed／claimed，領獎另記唯一事件。"
+    },
+    {
+      "domain": "物品類別與稀有度",
+      "existing_or_example": "模板列 weapon、armor、crystal、material、consumable，稀有度列 Common、Uncommon、Rare、LastAttackBonus。這些是模板提示。",
+      "proposed_contract": "ItemCatalog 管 item_id、堆疊上限、重量 kg、Col 整數與分類。未知值保留原碼。尾刀是否屬獲取來源另定。信物以保護政策處理，不靠中文名。"
+    },
+    {
+      "domain": "裝備與容器",
+      "existing_or_example": "equipped 五槽 main_hand、off_hand、coat_armor、boots、accessory。qty ≥ 1，durability ≥ 0，enhance_level 0–15。",
+      "proposed_contract": "instance_id 指向單件，綁定位置、最大耐久、強化槽與強化值分開。詞綴另列 affix_id、數值、單位、互斥組、規則版本。外觀槽位不新增戰鬥槽。"
+    },
+    {
+      "domain": "戰鬥與狀態",
+      "existing_or_example": "異常規則 列麻痺、中毒、灼傷、出血、致盲、恐懼僵直。招式有 hits、熟練度、武器類別。",
+      "proposed_contract": "Combat 管 skill_id、weapon_class、hit_count 與 hit_events 分欄。Effect 管 buff／debuff、來源、目標、duration_ms、tick_ms、stack_rule、max_stacks、解除條件及是否跨層。",
+      "sources": [
+        "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/combat/README.md#L37"
+      ]
+    },
+    {
+      "domain": "區域與結晶",
+      "existing_or_example": "safe_zone、field、labyrinth、anti_crystal_zone。背包計數 healing、antidote、teleport、corridor。",
+      "proposed_contract": "ZonePolicy 管區域標籤與結晶允許矩陣，Inventory 管數量。錄影結晶未列在現行四個具名欄位。"
+    },
+    {
+      "domain": "操作與流程",
+      "existing_or_example": "HUD 偏好、輸入橋、選單已各有程式，缺少跨面板狀態表。",
+      "proposed_contract": "UI 管 panel_id、action_id、語系鍵與焦點。建議 loading／playing／modal／transition／error，列轉換來源、可否取消、返回目標。"
+    },
+    {
+      "domain": "模型、生物與世界",
+      "existing_or_example": "ACL 的 body.plan 為 biped、quadruped、other，另有 creature_version、model_id。天空有自己的 Schema，環境模板有 zone_id。",
+      "proposed_contract": "領域保留各自列舉。Registry 索引骨架、掛點、動畫別名、樓層與世界包版本。不可把模型 ID、角色 ID、物種 ID 混用。"
+    }
+  ],
+  "seed_boundary": {
+    "browser": "S06 依 #386 提議，以 IndexedDB 的 aincrad-save／saves／main 為主檔，.sao.json 作可攜交換。先保留 1.0，未定欄位不寫入。",
+    "seed": "The Seed 管 world.json、memory/、世界包版本鎖及回合。跨界先查 Nexus，僅轉換副本。世界包轉換不代表已匯入玩家檔。",
+    "handoff": "建議只傳來源樓層、世界包版本、核准事件類型、事件 ID 及任務 ID。以唯一事件防重，不允許世界包直接指定金錢或替換整個背包。",
+    "guard": "交易內讀最新資料、驗證授權路徑與版本、同筆寫入獎勵和收據。舊鍵只做受控過渡，跨兩種儲存媒介無法保證同筆提交，鏡像失敗可重試，禁止舊鏡像靜默回灌。",
+    "sources": [
+      "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/cardinal/CONVERSION.md",
+      "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/cardinal/seed/sdk/python/theseed-session/src/theseed/session/save.py",
+      "https://github.com/waterdolphinkiller/sao-100-floors/blob/0e9f3d6dd0627a57e98bddb1e325a662418c767a/systems/cardinal/seed/sdk/python/theseed-nexus/src/theseed/nexus/rules.py",
+      "https://github.com/waterdolphinkiller/sao-100-floors/issues/386#issuecomment-7774533199"
+    ]
+  },
+  "proposed_dependencies": [
+    {
+      "id": "00",
+      "name": "總覽與版本",
+      "kind": "local_overview",
+      "priority": "P0",
+      "prerequisite_checks": [],
+      "optional_checks": [],
+      "proposed_integration_point": "共用索引",
+      "screen_or_output": "作者查表",
+      "acceptance_proposal": "查得到來源、負責範圍、版本、測例與回退方法",
+      "official_scope": null,
+      "official_status": null,
+      "indexed_files": [],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S01",
+      "name": "開場與玩家代號",
+      "kind": "official_index",
+      "priority": "P0",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S02"
+      ],
+      "proposed_integration_point": "launchLinkStartLogin",
+      "screen_or_output": "開場畫面",
+      "acceptance_proposal": "重入可跳過，輸入代號不觸發攻擊",
+      "official_scope": "登入、重入、玩家 ID",
+      "official_status": "可用",
+      "indexed_files": [
+        "docs/shared/link-start-login.js"
+      ],
+      "existing_exports": {
+        "docs/shared/link-start-login.js": [
+          "launchLinkStartLogin"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S02",
+      "name": "選單與觸控畫面",
+      "kind": "official_index",
+      "priority": "P0",
+      "prerequisite_checks": [
+        "S08"
+      ],
+      "optional_checks": [
+        "S07",
+        "S09"
+      ],
+      "proposed_integration_point": "PanelManager",
+      "screen_or_output": "主選單、確認窗、觸控鍵",
+      "acceptance_proposal": "開窗停用場景操作，返回只退一層",
+      "official_scope": "選單、HUD、偏好",
+      "official_status": "可用",
+      "indexed_files": [
+        "docs/shared/aincrad-ui/menu.js",
+        "docs/shared/aincrad-ui/menu.css",
+        "docs/demos/floor-001/interface.css",
+        "docs/shared/aincrad-hud/README.md",
+        "docs/shared/aincrad-hud/hud.js",
+        "docs/shared/aincrad-hud/hud.css",
+        "docs/shared/aincrad-hud/layout-prefs.js"
+      ],
+      "existing_exports": {
+        "docs/shared/aincrad-ui/menu.js": [
+          "createMenu",
+          "paintVolume",
+          "settingsPanel",
+          "syncSettings"
+        ],
+        "docs/shared/aincrad-hud/hud.js": [
+          "createTouchHud"
+        ],
+        "docs/shared/aincrad-hud/layout-prefs.js": [
+          "loadPrefs",
+          "resetPrefs",
+          "savePrefs"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S03",
+      "name": "人形與動作",
+      "kind": "official_index",
+      "priority": "P1",
+      "prerequisite_checks": [
+        "S12"
+      ],
+      "optional_checks": [
+        "S06",
+        "S11"
+      ],
+      "proposed_integration_point": "AvatarAdapter",
+      "screen_or_output": "換裝預覽",
+      "acceptance_proposal": "同一人換衣後動作持續，缺配件可退回原裝",
+      "official_scope": "玩家或 NPC 外觀與動畫",
+      "official_status": "可用",
+      "indexed_files": [
+        "systems/characters/README.md",
+        "docs/shared/models/manifest.json",
+        "assets/models/manifest.yaml",
+        "docs/shared/avatar/README.md",
+        "docs/shared/avatar/kirito-rig.js",
+        "docs/shared/avatar/kirito-anims.glb",
+        "docs/shared/avatar/acal-compat.js",
+        "docs/shared/avatar/pose-fallback.js",
+        "docs/shared/avatar/weapon-profiles.js",
+        "docs/shared/models/rig-loader.js",
+        "docs/demos/floor-001/town-player.js",
+        "docs/demos/floor-001/glb-rig-loader.js"
+      ],
+      "existing_exports": {
+        "docs/shared/avatar/kirito-rig.js": [
+          "loadKiritoAvatar"
+        ],
+        "docs/shared/avatar/acal-compat.js": [
+          "createClipCueClock",
+          "resolveClipAlias",
+          "visualChoice"
+        ],
+        "docs/shared/avatar/pose-fallback.js": [
+          "applyFallbackPose"
+        ],
+        "docs/shared/avatar/weapon-profiles.js": [
+          "ensureAvatarSockets",
+          "getWeaponPreset"
+        ],
+        "docs/shared/models/rig-loader.js": [
+          "autoRigFromUrl",
+          "getSmartGltfLoader",
+          "loadModelFromUrl"
+        ],
+        "docs/demos/floor-001/town-player.js": [
+          "loadTownPlayer"
+        ],
+        "docs/demos/floor-001/glb-rig-loader.js": [
+          "getSmartGltfLoader",
+          "loadSmartGlb"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S04",
+      "name": "天空與時鐘",
+      "kind": "official_index",
+      "priority": "P1",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S05",
+        "X01"
+      ],
+      "proposed_integration_point": "AincradClock",
+      "screen_or_output": "天空場景",
+      "acceptance_proposal": "重入不重複建立時鐘",
+      "official_scope": "戶外、天空與時鐘",
+      "official_status": "現行+原型",
+      "indexed_files": [
+        "docs/shared/sky/sky-core.js",
+        "docs/shared/sky/sky-render.js",
+        "docs/shared/sky/presets/index.json"
+      ],
+      "existing_exports": {
+        "docs/shared/sky/sky-core.js": [
+          "AincradClock",
+          "validatePreset"
+        ],
+        "docs/shared/sky/sky-render.js": [
+          "AincradSky",
+          "loadPreset",
+          "loadStarData"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S05",
+      "name": "渲染與光影",
+      "kind": "official_index",
+      "priority": "P0",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S12"
+      ],
+      "proposed_integration_point": "SceneScope",
+      "screen_or_output": "場景畫布",
+      "acceptance_proposal": "連續進退三輪，舊場景不再運行",
+      "official_scope": "3D 渲染與光影",
+      "official_status": "現行+可用",
+      "indexed_files": [
+        "TECH_STACK_AND_ENGINE_MANUAL.md",
+        "docs/demos/floor-001/aincrad-lighting.js",
+        "docs/demos/floor-041/three.module.min.js"
+      ],
+      "existing_exports": {
+        "docs/demos/floor-001/aincrad-lighting.js": [
+          "createAincradCinemaPipeline"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S06",
+      "name": "存檔與跨層進度",
+      "kind": "official_index",
+      "priority": "P0",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "X01"
+      ],
+      "proposed_integration_point": "SaveService",
+      "screen_or_output": "匯入預覽、衝突提示",
+      "acceptance_proposal": "重送事件只結算一次，失敗不改主檔",
+      "official_scope": "啟動、存讀、切換樓層",
+      "official_status": "現行",
+      "indexed_files": [
+        "systems/save-schema.json",
+        "TECH_STACK_AND_ENGINE_MANUAL.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S07",
+      "name": "語言與文字",
+      "kind": "official_index",
+      "priority": "P0",
+      "prerequisite_checks": [],
+      "optional_checks": [],
+      "proposed_integration_point": "TextService",
+      "screen_or_output": "各面板文字",
+      "acceptance_proposal": "切換語言不重置進度",
+      "official_scope": "任何可見 UI 文字",
+      "official_status": "現行",
+      "indexed_files": [
+        "TECH_STACK_AND_ENGINE_MANUAL.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S08",
+      "name": "鍵鼠與觸控輸入",
+      "kind": "official_index",
+      "priority": "P0",
+      "prerequisite_checks": [],
+      "optional_checks": [],
+      "proposed_integration_point": "createActionBridge",
+      "screen_or_output": "操作提示",
+      "acceptance_proposal": "失焦可取消，觸控與鍵鼠不重複觸發",
+      "official_scope": "可操作入口與焦點切換、觸控 HUD",
+      "official_status": "現行+可用",
+      "indexed_files": [
+        "TECH_STACK_AND_ENGINE_MANUAL.md",
+        "docs/shared/aincrad-hud/action-bridge.js"
+      ],
+      "existing_exports": {
+        "docs/shared/aincrad-hud/action-bridge.js": [
+          "bindKeyboard",
+          "createActionBridge"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S09",
+      "name": "音樂與音量",
+      "kind": "official_index",
+      "priority": "P1",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S02"
+      ],
+      "proposed_integration_point": "BgmCrossfader",
+      "screen_or_output": "音量設定",
+      "acceptance_proposal": "切換場景後舊音軌停止",
+      "official_scope": "音樂、音效、音量設定",
+      "official_status": "可用",
+      "indexed_files": [
+        "docs/shared/audio/bgm-player.js",
+        "docs/shared/audio/README.md",
+        "docs/demos/floor-001/audio-engine.js",
+        "docs/demos/floor-001/town-audio.js"
+      ],
+      "existing_exports": {
+        "docs/shared/audio/bgm-player.js": [
+          "BgmCrossfader"
+        ],
+        "docs/demos/floor-001/audio-engine.js": [
+          "SaoAudioEngine"
+        ],
+        "docs/demos/floor-001/town-audio.js": [
+          "TownAudioEngine"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S10",
+      "name": "生物與 NPC",
+      "kind": "official_index",
+      "priority": "P1",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S12",
+        "S03"
+      ],
+      "proposed_integration_point": "CreatureAdapter",
+      "screen_or_output": "生物顯示",
+      "acceptance_proposal": "物種不依賴人形外觀，缺模型有替代",
+      "official_scope": "生物、NPC 或任務",
+      "official_status": "現行+可用",
+      "indexed_files": [
+        "systems/creatures/README.md",
+        "systems/characters/README.md",
+        "systems/CORE_MECHANICS_SPEC.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S11",
+      "name": "戰鬥與技能",
+      "kind": "official_index",
+      "priority": "P1",
+      "prerequisite_checks": [
+        "X04"
+      ],
+      "optional_checks": [
+        "S03",
+        "S10",
+        "X02"
+      ],
+      "proposed_integration_point": "CombatService",
+      "screen_or_output": "技能列、狀態列",
+      "acceptance_proposal": "同一輸入在 30、60、120 FPS 的命中順序和次數一致",
+      "official_scope": "戰鬥、技能或 Boss",
+      "official_status": "現行",
+      "indexed_files": [
+        "systems/CORE_MECHANICS_SPEC.md",
+        "systems/combat/README.md",
+        "systems/skills/README.md",
+        "systems/bosses/README.md",
+        "docs/demos/floor-001/palette.js",
+        "docs/demos/floor-001/practice.js"
+      ],
+      "existing_exports": {
+        "docs/demos/floor-001/palette.js": [
+          "highlight",
+          "mountBar",
+          "readSlot"
+        ],
+        "docs/demos/floor-001/practice.js": [
+          "createPractice"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "S12",
+      "name": "模型載入與素材",
+      "kind": "official_index",
+      "priority": "P0",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S05"
+      ],
+      "proposed_integration_point": "AssetResolver",
+      "screen_or_output": "模型預覽",
+      "acceptance_proposal": "共用位置失效時可退回舊路徑或替代模型",
+      "official_scope": "美術與模型載入",
+      "official_status": "現行+可用",
+      "indexed_files": [
+        "ART_DIRECTION_BIBLE.md",
+        "lore/STRATA_BIBLE.md",
+        "docs/demos/floor-001/env-model-loader.js",
+        "docs/demos/floor-001/town-assets.js"
+      ],
+      "existing_exports": {
+        "docs/demos/floor-001/env-model-loader.js": [
+          "loadEnvGlb"
+        ],
+        "docs/demos/floor-001/town-assets.js": [
+          "createTownPBRMaterials"
+        ]
+      },
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X01",
+      "name": "樓層資料與引擎",
+      "kind": "cross_system_check",
+      "priority": "P1",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S06"
+      ],
+      "proposed_integration_point": "WorldEventAdapter",
+      "screen_or_output": "無畫面",
+      "acceptance_proposal": "跨界只傳核准事件，保留來源檔",
+      "official_scope": "樓層資料、引擎輸入",
+      "official_status": null,
+      "indexed_files": [
+        "floors/INDEX.md",
+        "world-pack.yaml",
+        "templates/environment-template.yaml",
+        "systems/cardinal/README.md",
+        "systems/cardinal/UPSTREAM.json"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X02",
+      "name": "地圖與移動",
+      "kind": "cross_system_check",
+      "priority": "P1",
+      "prerequisite_checks": [
+        "S06"
+      ],
+      "optional_checks": [
+        "S08"
+      ],
+      "proposed_integration_point": "ZonePolicy",
+      "screen_or_output": "地圖與地標",
+      "acceptance_proposal": "探索可續讀，未授權跨層資料不寫入",
+      "official_scope": "地圖與移動",
+      "official_status": null,
+      "indexed_files": [
+        "systems/CORE_MECHANICS_SPEC.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X03",
+      "name": "轉移與離場",
+      "kind": "cross_system_check",
+      "priority": "P1",
+      "prerequisite_checks": [
+        "S06",
+        "S08"
+      ],
+      "optional_checks": [
+        "S05",
+        "S09"
+      ],
+      "proposed_integration_point": "TravelService",
+      "screen_or_output": "轉移門",
+      "acceptance_proposal": "未解鎖不能通行，載入失敗能返回",
+      "official_scope": "分區、切頁與轉移門",
+      "official_status": null,
+      "indexed_files": [
+        "systems/save-schema.json"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X04",
+      "name": "成長、物品、裝備",
+      "kind": "cross_system_check",
+      "priority": "P0",
+      "prerequisite_checks": [
+        "S06"
+      ],
+      "optional_checks": [
+        "S02"
+      ],
+      "proposed_integration_point": "ItemCatalog、InventoryService、StatsService",
+      "screen_or_output": "背包、裝備比較",
+      "acceptance_proposal": "同型裝備分開追蹤，信物不可誤售",
+      "official_scope": "成長、裝備、物品、背包",
+      "official_status": null,
+      "indexed_files": [
+        "systems/progression-curve.yaml",
+        "systems/items/README.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X05",
+      "name": "商店、製作與房產",
+      "kind": "cross_system_check",
+      "priority": "P2",
+      "prerequisite_checks": [
+        "X04"
+      ],
+      "optional_checks": [
+        "X06"
+      ],
+      "proposed_integration_point": "ShopService、CraftService",
+      "screen_or_output": "商店、工坊",
+      "acceptance_proposal": "重按不扣兩次，滿倉不扣款",
+      "official_scope": "商店、鍛造、採集、料理、房產",
+      "official_status": null,
+      "indexed_files": [
+        "systems/items/README.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X06",
+      "name": "任務、對話與互動",
+      "kind": "cross_system_check",
+      "priority": "P1",
+      "prerequisite_checks": [
+        "S06",
+        "X04"
+      ],
+      "optional_checks": [
+        "S08",
+        "X02"
+      ],
+      "proposed_integration_point": "QuestService、InteractionService",
+      "screen_or_output": "日誌與對話",
+      "acceptance_proposal": "跨層取件再回來，重讀不重領",
+      "official_scope": "任務、對話與互動物",
+      "official_status": null,
+      "indexed_files": [
+        "templates/quest-template.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X07",
+      "name": "隊伍、公會與死亡",
+      "kind": "cross_system_check",
+      "priority": "P2",
+      "prerequisite_checks": [
+        "S06"
+      ],
+      "optional_checks": [
+        "S11"
+      ],
+      "proposed_integration_point": "DeathPolicy、PartyService",
+      "screen_or_output": "隊伍與封存確認",
+      "acceptance_proposal": "探索與硬核分開，只用副本試封存",
+      "official_scope": "公會、隊伍、玩家狀態與死亡",
+      "official_status": null,
+      "indexed_files": [
+        "systems/guilds/README.md"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X08",
+      "name": "站點與共用特效",
+      "kind": "cross_system_check",
+      "priority": "P2",
+      "prerequisite_checks": [],
+      "optional_checks": [
+        "S07"
+      ],
+      "proposed_integration_point": "initSaoVfx",
+      "screen_or_output": "站點提示",
+      "acceptance_proposal": "同頁重入不重掛事件",
+      "official_scope": "共用特效與站點資源",
+      "official_status": null,
+      "indexed_files": [
+        "docs/sao-vfx.js",
+        "docs/app.js"
+      ],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    },
+    {
+      "id": "X09",
+      "name": "第 100 層終局",
+      "kind": "cross_system_check",
+      "priority": "P2",
+      "prerequisite_checks": [
+        "S06",
+        "X03"
+      ],
+      "optional_checks": [
+        "X01"
+      ],
+      "proposed_integration_point": "FinaleGateway",
+      "screen_or_output": "終章與紀念頁",
+      "acceptance_proposal": "離線可完成，本機紀錄不當線上排名證明",
+      "official_scope": "第 100 層",
+      "official_status": null,
+      "indexed_files": [],
+      "existing_exports": {},
+      "review_scope": "驗收時需核對的相依功能，非實際程式匯入關係。"
+    }
+  ],
+  "sequence": [
+    {
+      "phase": "P0",
+      "name": "先保護玩家進度",
+      "scope": "沿用存檔與物品提案。先定物品編號、信物保護、舊檔匯入與重複領獎的處理方式。",
+      "gate": "兩個分頁領同一份獎勵，只增加一次，失敗可讀原檔。",
+      "refs": [
+        "386",
+        "409",
+        "432"
+      ]
+    },
+    {
+      "phase": "P1",
+      "name": "讓角色和任務跨層",
+      "scope": "人形、地圖、任務可用測試資料並行。正式串接時驗身高、掛點、換裝、地圖進度和一次性獎勵。",
+      "gate": "兩名 NPC 換層後仍可辨認，身高、手持物正確，任務重入不重領。",
+      "refs": [
+        "441",
+        "384",
+        "414",
+        "415",
+        "416"
+      ]
+    },
+    {
+      "phase": "P2",
+      "name": "再開放經濟與終局",
+      "scope": "商店、製作、房產沿用同一套扣款與交付規則。終局先保留離線，連線另案。",
+      "gate": "滿倉不扣款，重試不複製，斷網仍可完成本機流程。",
+      "refs": [
+        "411",
+        "412",
+        "417",
+        "387",
+        "457"
+      ]
+    }
+  ],
+  "migration": [
+    {
+      "phase": "0　盤點基線",
+      "action": "保留 28 個 URL、10 個支線 HTML、可用舊檔樣本和依賴清單。新資料先走警告模式。",
+      "acceptance_and_rollback": "把使用共用版、功能等價、不適用、待驗分開。新規格不回溯要求所有舊頁改版。"
+    },
+    {
+      "phase": "1　唯讀預演",
+      "action": "F015 兩條舊鍵路徑、F032 訪客匯入、F060 demo060.v04.* 劇情分區、F027 HUD。F084 隔離資料作反例。",
+      "acceptance_and_rollback": "離線測試副本、不寫正式槽。比對匯入前後欄位、未知欄位與舊版可讀性。出錯停在預覽。"
+    },
+    {
+      "phase": "2　小範圍寫入",
+      "action": "先接 F015，另保留 F032 與 F060 的試玩選擇。切換前建立可還原快照，對同一舊檔僅匯入一次。",
+      "acceptance_and_rollback": "雙分頁同時領獎只出一筆、儲存失敗零半成品、其他層不變。回退時停寫、保留新進度副本再復原，禁止用舊鏡像覆蓋最新檔。"
+    },
+    {
+      "phase": "3　按相依性擴大",
+      "action": "新層或異動功能才檢查相關契約。先遷共用寫入者，再遷重用服務的樓層，最後處理純展示。",
+      "acceptance_and_rollback": "舊鍵寫入者歸零且實機回歸通過，才公告停止鏡像。另保留讀舊檔及匯出救援。全程可逐層關閉新橋。"
+    }
+  ],
+  "pilots": [
+    {
+      "id": "S03",
+      "also_check": [
+        "S10",
+        "S12"
+      ],
+      "name": "第 060 層巡邏換裝",
+      "entry": "060 隔離試作，尚無公開實測入口",
+      "lead": "rg147258（人形外觀與掛點）",
+      "basis": [
+        "334:7774535790",
+        "384",
+        "441"
+      ],
+      "precondition": "以 #384 的第 148 格為比對點。兩套外套支援同一段巡邏動作。",
+      "action": "短外套換長大衣，再換回。另測缺模型、缺掛點。",
+      "expected": "步伐延續，手持物相對手掌的位置穩定。資源不齊時保留原裝，繼續巡邏。",
+      "rollback": "取消替換，恢復原外觀與動作進度，不改來源模型。",
+      "result": "PENDING",
+      "reason": "#384 的示範不能替代 060 的實機串接。",
+      "versions": null,
+      "observed": null,
+      "reviewer": null,
+      "test_evidence": null
+    },
+    {
+      "id": "S06",
+      "also_check": [
+        "X03",
+        "X04"
+      ],
+      "name": "跨層返回與存檔保護",
+      "entry": "甲、乙兩個隔離場景及合成存檔，不碰正式槽",
+      "lead": null,
+      "basis": [
+        "386",
+        "386:7774533199",
+        "432"
+      ],
+      "precondition": "保留一件乙層物品和旗標。分有、無乙層快照兩組，先列出本次允許改動的欄位。",
+      "action": "甲層換裝，進乙層再回甲層。重送同一筆獎勵，另測寫入中斷。",
+      "expected": "他層物品及旗標不變，獎勵只領一次，寫入失敗仍讀得到前一版。外觀欄位未定前只讀測試副本，外觀往返另記待驗。",
+      "rollback": "停止測試寫入，回復副本。未提供跨層進度的原型只把進度功能列為 N/A，仍比對資料保護。",
+      "result": "PENDING",
+      "reason": "需先確認測試資料、允許變更欄位及版本，未認領存檔實作。",
+      "versions": null,
+      "observed": null,
+      "reviewer": null,
+      "test_evidence": null
+    }
+  ],
+  "public_coordination": [
+    {
+      "ids": [
+        "S03"
+      ],
+      "person": "rg147258 · 060",
+      "standing": "官方核准試作",
+      "scope": "統籌 HCS 人形外觀、換裝、手指和表情。#441 是規格草案，樓層可選用。",
+      "refs": [
+        "334:7774535790",
+        "441"
+      ]
+    },
+    {
+      "ids": [
+        "S03",
+        "S10"
+      ],
+      "person": "CyberNovaPixelPulse · 032",
+      "standing": "已分工",
+      "scope": "ACL 負責物種，ACAL 做基礎動作與骨架對照。素材庫已試接，搬移入口的 #473 尚未合併。",
+      "refs": [
+        "334:7774535790",
+        "286",
+        "454",
+        "473",
+        "384",
+        "385",
+        "406"
+      ]
+    },
+    {
+      "ids": [
+        "00",
+        "S08"
+      ],
+      "person": "CyberNovaPixelPulse · 032",
+      "standing": "已交付及草案",
+      "scope": "接入索引 #424 已合併。分階段驗收 #364 仍徵意見，桌面操作另見 #317。",
+      "refs": [
+        "424",
+        "364",
+        "364:7765162783",
+        "317"
+      ]
+    },
+    {
+      "ids": [
+        "S02",
+        "S04",
+        "S08"
+      ],
+      "person": "jeffery0103 · 080",
+      "standing": "已有共用實作",
+      "scope": "天空原型與觸控 HUD 已合併。優先沿用既有程式。",
+      "refs": [
+        "305",
+        "308",
+        "355",
+        "421"
+      ]
+    },
+    {
+      "ids": [
+        "S06",
+        "X04"
+      ],
+      "person": "jeffery0103 · 080",
+      "standing": "提案與參考實作",
+      "scope": "存檔、分區背包和數值已有提案，正式介面仍待確認。先協調哪些欄位可用。",
+      "refs": [
+        "386",
+        "386:7774533199",
+        "315",
+        "315:7811713022"
+      ]
+    },
+    {
+      "ids": [
+        "S03",
+        "S12"
+      ],
+      "person": "jimmy77733 · 047／055／056",
+      "standing": "協作審查",
+      "scope": "程序化角色與衣髮參數可供比對，僅列協作範圍。",
+      "refs": [
+        "441:7809451571",
+        "334:7774535790"
+      ]
+    },
+    {
+      "ids": [
+        "X02",
+        "X06"
+      ],
+      "person": "YiShan8787 · 024",
+      "standing": "表達意願",
+      "scope": "表達試做地圖最小版本的意願。互動限於目標選取與提示，寶箱、採集和發獎仍待確認。",
+      "refs": [
+        "415:7803450969",
+        "416:7803451549"
+      ]
+    },
+    {
+      "ids": [
+        "X01",
+        "X06"
+      ],
+      "person": "HentaiP",
+      "standing": "已交付及提案",
+      "scope": "已整合 Seed 工具。Cardinal 另案討論，作者編寫的任務日誌仍需有人承接。",
+      "refs": [
+        "350",
+        "377",
+        "405",
+        "414:7804635956"
+      ]
+    },
+    {
+      "ids": [
+        "S06",
+        "X03"
+      ],
+      "person": "Lun8211 · 015",
+      "standing": "樓層實績",
+      "scope": "舊檔合併曾修正，可請教回歸案例。此處只引用該層修正紀錄。",
+      "refs": [
+        "432"
+      ]
+    },
+    {
+      "ids": [
+        "S11",
+        "X04"
+      ],
+      "person": "kttcat、YiShan8787、Complexcattt-1105",
+      "standing": "既有貢獻",
+      "scope": "前兩位提供劍技資料，後者提供曲線驗證。共用戰鬥結算主責待確認。",
+      "refs": [
+        "196",
+        "435",
+        "255"
+      ]
+    },
+    {
+      "ids": [
+        "S12",
+        "S03"
+      ],
+      "person": "waterdolphinkiller、CyberNovaPixelPulse",
+      "standing": "維護者分工",
+      "scope": "通用載入器與效能分級屬共用基礎，032 協助模型清冊。人形組沿用。",
+      "refs": [
+        "334:7774535790",
+        "326"
+      ]
+    },
+    {
+      "ids": [
+        "X04",
+        "X05",
+        "X06"
+      ],
+      "person": "待社群確認",
+      "standing": "原串徵人",
+      "scope": "物品、價格、商店、鍛造、生活、任務、房產。這七串未見明確認領，開工前再查最新留言。",
+      "refs": [
+        "409",
+        "410",
+        "411",
+        "412",
+        "413",
+        "414",
+        "417"
+      ]
+    },
+    {
+      "ids": [
+        "X09"
+      ],
+      "person": "jeffery0103、CyberNovaPixelPulse",
+      "standing": "方向討論",
+      "scope": "終局與全塔連線分案。沒有授權建伺服器或承諾線上時程。",
+      "refs": [
+        "387:7774532378",
+        "457"
+      ]
+    }
+  ],
+  "public_references": {
+    "334:7774535790": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/334#issuecomment-7774535790",
+      "author": "waterdolphinkiller",
+      "type": "comment"
+    },
+    "441": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/441",
+      "author": "rg147258",
+      "status": "draft",
+      "title": "[RFC-0008] HCS 開發與協作規範 v1.0、技術規格 v0.2（第 060 層試作）"
+    },
+    "286": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/286",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[RFC] 建立全服共用生物素材庫 Aincrad Creature Library（ACL）與模組化生物系統"
+    },
+    "454": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/454",
+      "author": "CyberNovaPixelPulse",
+      "status": "merged"
+    },
+    "473": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/473",
+      "author": "CyberNovaPixelPulse",
+      "status": "open"
+    },
+    "384": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/384",
+      "author": "CyberNovaPixelPulse",
+      "status": "draft",
+      "title": "[ACAL] 第 60 層 HCS 巡邏試接｜46 骨對照、四段動作與離線檢視器"
+    },
+    "385": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/385",
+      "author": "CyberNovaPixelPulse",
+      "status": "draft",
+      "title": "[ACAL] 依 RFC-0004 操作識別碼和目前服裝選擇動畫的獨立範例"
+    },
+    "406": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/406",
+      "author": "CyberNovaPixelPulse",
+      "status": "draft",
+      "title": "[ACAL] 單次動畫的調速、定格與跨格標記範例"
+    },
+    "424": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/424",
+      "author": "CyberNovaPixelPulse",
+      "status": "merged"
+    },
+    "364": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/364",
+      "author": "CyberNovaPixelPulse",
+      "status": "draft",
+      "title": "[RFC-0005] 全塔共用系統接入與分階段上線驗收清單（徵求層主意見）"
+    },
+    "364:7765162783": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/364#issuecomment-7765162783",
+      "author": "waterdolphinkiller",
+      "type": "comment"
+    },
+    "317": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/317",
+      "author": "CyberNovaPixelPulse",
+      "status": "merged"
+    },
+    "305": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/305",
+      "author": "jeffery0103",
+      "status": "open",
+      "title": "[RFC] 全塔共用天空系統（Shared Sky）：共用底座＋樓層覆寫（太陽、日夜、星空、天幕與外緣景觀）"
+    },
+    "308": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/308",
+      "author": "jeffery0103",
+      "status": "merged"
+    },
+    "355": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/355",
+      "author": "jeffery0103",
+      "status": "open",
+      "title": "[討論] 手機觸控操作要不要做成共用元件？（搖桿、技能鍵、HUD）"
+    },
+    "421": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/421",
+      "author": "jeffery0103",
+      "status": "merged"
+    },
+    "386": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/386",
+      "author": "jeffery0103",
+      "status": "open",
+      "title": "[RFC] 第 1～99 層共用存檔與分區背包（save-schema v1.1 增補）"
+    },
+    "386:7774533199": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/386#issuecomment-7774533199",
+      "author": "waterdolphinkiller",
+      "type": "comment"
+    },
+    "315": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/315",
+      "author": "jeffery0103",
+      "status": "open",
+      "title": "[RFC] 角色數值與體能系統（STR／AGI、負重、攻速、體力、耐久、異常狀態）"
+    },
+    "315:7811713022": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/315#issuecomment-7811713022",
+      "author": "HentaiP",
+      "type": "comment"
+    },
+    "441:7809451571": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/441#issuecomment-7809451571",
+      "author": "jimmy77733",
+      "type": "comment"
+    },
+    "415:7803450969": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/415#issuecomment-7803450969",
+      "author": "YiShan8787",
+      "type": "comment"
+    },
+    "416:7803451549": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/416#issuecomment-7803451549",
+      "author": "YiShan8787",
+      "type": "comment"
+    },
+    "350": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/350",
+      "author": "HentaiP",
+      "status": "merged"
+    },
+    "377": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/377",
+      "author": "HentaiP",
+      "status": "merged"
+    },
+    "405": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/405",
+      "author": "HentaiP",
+      "status": "open",
+      "title": "[RFC-0007] Cardinal 主 agent 與自我進化（Draft，徵求意見）"
+    },
+    "414:7804635956": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/414#issuecomment-7804635956",
+      "author": "HentaiP",
+      "type": "comment"
+    },
+    "432": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/432",
+      "author": "Lun8211",
+      "status": "merged"
+    },
+    "196": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/196",
+      "author": "kttcat",
+      "status": "merged"
+    },
+    "435": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/435",
+      "author": "YiShan8787",
+      "status": "merged"
+    },
+    "255": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/255",
+      "author": "Complexcattt-1105",
+      "status": "merged"
+    },
+    "326": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/326",
+      "author": "jeffery0103",
+      "status": "open",
+      "title": "[共用模型庫] 其他樓層接入 docs/shared/models 時遇到的幾個問題"
+    },
+    "409": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/409",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔物品索引｜不同樓層怎麼辨認同一件物品？"
+    },
+    "410": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/410",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔物價與 NPC 收購｜同一件素材換一層能賣多少 Col？"
+    },
+    "411": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/411",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔 NPC 商店｜買賣、庫存與補貨能否共用？"
+    },
+    "412": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/412",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔鍛造與製作｜共用配方、材料消耗與成品紀錄"
+    },
+    "413": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/413",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔生活技能與料理｜從採集到上桌，哪些規則值得共用？"
+    },
+    "414": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/414",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔任務日誌｜跨層追蹤進度與一次性獎勵"
+    },
+    "417": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/417",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 單機房產與開店｜旅館、租屋與 NPC 店員如何記帳？"
+    },
+    "387:7774532378": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/387#issuecomment-7774532378",
+      "author": "waterdolphinkiller",
+      "type": "comment"
+    },
+    "457": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/pull/457",
+      "author": "CyberNovaPixelPulse",
+      "status": "draft",
+      "title": "[RFC-0009] 讓所有玩家在同一個艾恩葛朗特相遇｜全塔 Online 願景"
+    },
+    "465": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/465",
+      "author": "waterdolphinkiller",
+      "status": "open",
+      "title": "[RFC] 建議調整："
+    },
+    "334": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/334",
+      "author": "rg147258",
+      "status": "open",
+      "title": "[RFC] 全服共用人形角色客製化與動作擴充系統｜第 060 層試作與認領討論"
+    },
+    "415": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/415",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔地圖與探索｜迷霧、地標與 NPC 測繪圖"
+    },
+    "416": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/416",
+      "author": "CyberNovaPixelPulse",
+      "status": "open",
+      "title": "[討論・徵求認領] 全塔互動物件｜門、寶箱與採集點能否沿用同一套操作？"
+    },
+    "387": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/387",
+      "author": "jeffery0103",
+      "status": "open",
+      "title": "[討論] 第 100 層的最終決戰與連線：本機存檔可自行修改時，怎麼兼顧公平？"
+    },
+    "448": {
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors/issues/448",
+      "author": "NatsusakaCalice",
+      "status": "open",
+      "title": "[討論] anti_crystal_zone 是只禁轉移結晶，還是禁用所有結晶？"
+    }
+  },
+  "handoff_template": {
+    "module_id": null,
+    "scope": null,
+    "owner_confirmation_url": null,
+    "backup_confirmation_url": null,
+    "source_commit": null,
+    "dependency_versions": null,
+    "test_fixture": null,
+    "expected": null,
+    "observed": null,
+    "reviewer": null,
+    "evidence": null,
+    "rollback": null,
+    "unverified": null
+  },
+  "file_inventory": [
+    {
+      "path": "docs/shared/aincrad-hud/README.md",
+      "blob_sha1": "9a5e53600c2096dbf6fecf7a71eac41c3aaa4d11",
+      "scan": "text",
+      "lines": 129
+    },
+    {
+      "path": "docs/shared/aincrad-hud/action-bridge.js",
+      "blob_sha1": "3553c5bfd11c2775f079c7dbb5807d77927b8a79",
+      "scan": "text",
+      "lines": 322
+    },
+    {
+      "path": "docs/shared/aincrad-hud/demo.css",
+      "blob_sha1": "6dc2d27050406a65802a6d84d020f38364783873",
+      "scan": "text",
+      "lines": 33
+    },
+    {
+      "path": "docs/shared/aincrad-hud/demo.js",
+      "blob_sha1": "7bab5a208aa59a7cbde8c75c34755f5eeb17795b",
+      "scan": "text",
+      "lines": 396
+    },
+    {
+      "path": "docs/shared/aincrad-hud/hud.css",
+      "blob_sha1": "a4961b694da9c7064ce981d6362dd891247ba67a",
+      "scan": "text",
+      "lines": 143
+    },
+    {
+      "path": "docs/shared/aincrad-hud/hud.js",
+      "blob_sha1": "e9efe17ddb76b88ca807129efdb3ca98f7ee0a00",
+      "scan": "text",
+      "lines": 865
+    },
+    {
+      "path": "docs/shared/aincrad-hud/index.html",
+      "blob_sha1": "6fdfbc3b35eb3c80a3311cd090e2e1888ee800b6",
+      "scan": "text",
+      "lines": 76
+    },
+    {
+      "path": "docs/shared/aincrad-hud/layout-prefs.js",
+      "blob_sha1": "7b576d67c4fb801867cff021290b3254c4da4113",
+      "scan": "text",
+      "lines": 104
+    },
+    {
+      "path": "docs/shared/aincrad-hud/tests/action-bridge.test.mjs",
+      "blob_sha1": "ce849fa4268faa4a90906a65d7c0683720085662",
+      "scan": "text",
+      "lines": 180
+    },
+    {
+      "path": "docs/shared/aincrad-hud/tests/harness.html",
+      "blob_sha1": "881c50931d21002901048fbe997fb7937eb2fe02",
+      "scan": "text",
+      "lines": 15
+    },
+    {
+      "path": "docs/shared/aincrad-hud/tests/hud.browser.test.mjs",
+      "blob_sha1": "dead189aca73ee26da3124512335ad27c1612073",
+      "scan": "text",
+      "lines": 526
+    },
+    {
+      "path": "docs/shared/aincrad-hud/tests/layout-prefs.test.mjs",
+      "blob_sha1": "a1e80a92c612c7a23b68e9f9439a047b5073d908",
+      "scan": "text",
+      "lines": 111
+    },
+    {
+      "path": "docs/shared/aincrad-ui/README.md",
+      "blob_sha1": "f959716b478c177dc18a6c74fca57c369d218f9a",
+      "scan": "text",
+      "lines": 24
+    },
+    {
+      "path": "docs/shared/aincrad-ui/index.html",
+      "blob_sha1": "0a40fc47e32b4820d12ac571192974d60feb0059",
+      "scan": "text",
+      "lines": 96
+    },
+    {
+      "path": "docs/shared/aincrad-ui/menu.css",
+      "blob_sha1": "02a1116aa51a012e67983867fa4c8459eede9b02",
+      "scan": "text",
+      "lines": 210
+    },
+    {
+      "path": "docs/shared/aincrad-ui/menu.js",
+      "blob_sha1": "df0862ab078c477eafb66932727df0c518a7c917",
+      "scan": "text",
+      "lines": 118
+    },
+    {
+      "path": "docs/shared/audio/README.md",
+      "blob_sha1": "71e7deae34c0d8b760b61874f3074a5e6b9bfbca",
+      "scan": "text",
+      "lines": 67
+    },
+    {
+      "path": "docs/shared/audio/bgm-player.js",
+      "blob_sha1": "faad58b175f12557cbec16f89053219a48a3b963",
+      "scan": "text",
+      "lines": 416
+    },
+    {
+      "path": "docs/shared/avatar/README.md",
+      "blob_sha1": "08b25b550d95a4c0c5cd4e77be094fdc46539269",
+      "scan": "text",
+      "lines": 69
+    },
+    {
+      "path": "docs/shared/avatar/acal-compat.js",
+      "blob_sha1": "f897b01f768df8699140150c0ee6872df320e82d",
+      "scan": "text",
+      "lines": 325
+    },
+    {
+      "path": "docs/shared/avatar/index.html",
+      "blob_sha1": "60482226615e5fa4866ba93a5084fc89823309f8",
+      "scan": "text",
+      "lines": 754
+    },
+    {
+      "path": "docs/shared/avatar/kirito-anims.glb",
+      "blob_sha1": "8ac6d7f9a98418b8477e3353de4e09761dbef97d",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/avatar/kirito-rig.js",
+      "blob_sha1": "4f87106ddc686a7cef150fe4472e4020da16d796",
+      "scan": "text",
+      "lines": 898
+    },
+    {
+      "path": "docs/shared/avatar/pose-fallback.js",
+      "blob_sha1": "c28b090496cc69f4539165cc12f1b7cb744a3ae2",
+      "scan": "text",
+      "lines": 777
+    },
+    {
+      "path": "docs/shared/avatar/weapon-profiles.js",
+      "blob_sha1": "769ce8fbfd716f8b520ee66cb44df8e10b47c764",
+      "scan": "text",
+      "lines": 379
+    },
+    {
+      "path": "docs/shared/link-start-demo.html",
+      "blob_sha1": "2554ac25a9885c0ad3f42f597ea7155851e92cca",
+      "scan": "text",
+      "lines": 109
+    },
+    {
+      "path": "docs/shared/link-start-login.js",
+      "blob_sha1": "5b2bf80acabcb24f2c6f0cab83a6599906e00fd7",
+      "scan": "text",
+      "lines": 542
+    },
+    {
+      "path": "docs/shared/models/README.md",
+      "blob_sha1": "1330269209da69065dcf6c2cf63c4b0671f1f17b",
+      "scan": "text",
+      "lines": 112
+    },
+    {
+      "path": "docs/shared/models/index.html",
+      "blob_sha1": "3c1234a2763966c07fed7f59432a4e0959bc0ddf",
+      "scan": "text",
+      "lines": 188
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_boss_room_bronze_doors.glb",
+      "blob_sha1": "0713f75dda72f12d446d6182599bfe601356dfbf",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_f022_lakeside_cabin.glb",
+      "blob_sha1": "d6299ac5cde9bcfaee91c8490ec4377acaba2298",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_f048_lisbeth_smithshop.glb",
+      "blob_sha1": "d00f078231190344e3c26282dcd8d5c76998a54c",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_f050_agil_antique_shop.glb",
+      "blob_sha1": "c8eaebb8011122c728c189960b1218f79740a4bf",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_f100_ruby_palace.glb",
+      "blob_sha1": "4c5f55753713613f14781aad5ba552a2d0f2d60a",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_labyrinth_ruins_entrance.glb",
+      "blob_sha1": "dd39bfd6df74a8e04c45a6c4b39fa880098b79c1",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_monument_of_life_chapel.glb",
+      "blob_sha1": "7c99c0a592c1fd0eca66a926a60d1784d922cf0d",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/landmarks/landmark_teleport_gate_arch.glb",
+      "blob_sha1": "b7badda7de5cdde95090841faaa1bb00f677a283",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/manifest.json",
+      "blob_sha1": "a31e14e2ba1edb66f5377f6089e001e9dbf7d43f",
+      "scan": "text",
+      "lines": 1329
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_ancient_gargoyle.glb",
+      "blob_sha1": "a97d16e9b9fa72f8ba39c3df3798063a97026bd3",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_armored_cave_spider.glb",
+      "blob_sha1": "2beee1156e3f4ddcab5daf941dc67ab57bb38f68",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_canyon_wyvern.glb",
+      "blob_sha1": "12f6276030ffa7e4deb45b7d1953253dd179ff28",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_crab.glb",
+      "blob_sha1": "e8153d7d27b479989e5d988b1eda0267e1d765af",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_crab_low.glb",
+      "blob_sha1": "191098bfb6869a742903c7940e87b42aec518cbe",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_dark_elf_swordswoman.glb",
+      "blob_sha1": "1758024265a2c40508df9fce91227610a4637bd1",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_frenzied_boar.glb",
+      "blob_sha1": "0b201fc0d70c21c18e12e1c3289f885e06ca7094",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_goblin.glb",
+      "blob_sha1": "3d8ab0b4e27e91dc68cb1c030ed8ac5153983e59",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_goblin_low.glb",
+      "blob_sha1": "795c1411c2277d9a3f730a9d7a2697307a72d399",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_goblin_raider.glb",
+      "blob_sha1": "2e027317c1449f1f359de80c6be3401350141b35",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_labyrinth_skeleton_swordsman.glb",
+      "blob_sha1": "9f0229dec716c92fdc1c75088c9e1ee2e23b34db",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_living_heavy_knight.glb",
+      "blob_sha1": "a5a2de56189ae978cfc3435e325561882d606f47",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_lockguard.glb",
+      "blob_sha1": "722190ef921b11401fe95804a116c0d5614ff430",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_lockguard_low.glb",
+      "blob_sha1": "53a6d9ca3fb1e505331d5fac9195925c936e252d",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_maneater_flytrap.glb",
+      "blob_sha1": "257179ccac923d6916dfcb1dea0e651d35b62ae5",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_perch.glb",
+      "blob_sha1": "84680c160428300319ebd7d209c0ec41f4abfe73",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_perch_low.glb",
+      "blob_sha1": "a0fa70f56ee559699abe87c5d88822bfc83c8a47",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_reedshade_wolf.glb",
+      "blob_sha1": "404cf5f214e3b5490cf4784516b71c990fdd6f37",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_reedshade_wolf_low.glb",
+      "blob_sha1": "acbccc980d28a00bacf801c77219ccb327a954cd",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/monsters/monster_wasteland_dire_wolf.glb",
+      "blob_sha1": "af14871c62840f19431ce6c5c05ea1f8223be7b8",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/npcs/npc_assault_light_knight.glb",
+      "blob_sha1": "1986bd139bfc88f6b840b952da04914a13fb3905",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/npcs/npc_female_blacksmith_classic.glb",
+      "blob_sha1": "932f7359a4a353d3a0e175a76fcccb02130c5957",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/npcs/npc_female_blacksmith_lisbeth.glb",
+      "blob_sha1": "eb8add4c094e53bf33c9fd7b9c2c07f48e4a96e9",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/npcs/npc_intel_ranger.glb",
+      "blob_sha1": "db079714f9a29906651c156eaa579b34282d7b95",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/npcs/npc_kob_shield_guard.glb",
+      "blob_sha1": "d3dc3e0b65325a54f64861527e97b260bc65b8a9",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/npcs/npc_potion_crystal_merchant.glb",
+      "blob_sha1": "7ee600bec0d8dbb6fc19e9a9bf753687b6d641f7",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/npcs/npc_town_gate_guard.glb",
+      "blob_sha1": "b2b1003db85682a7aee09f0b0906fd55a2210e7f",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_boss_room_bronze_doors.webp",
+      "blob_sha1": "e77ccbec84ee528d59746399d99b6b977b879c6d",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_f022_lakeside_cabin.webp",
+      "blob_sha1": "32fa58fba3a3bddcda3534c0d753b937dcb8173c",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_f048_lisbeth_smithshop.webp",
+      "blob_sha1": "968fb7cf23b1301f1e4b629a70a70ed0d12fd0aa",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_f050_agil_antique_shop.webp",
+      "blob_sha1": "f35c4a8e6b725bb08e3a9253e3ecce5f5c2ac9c8",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_f100_ruby_palace.webp",
+      "blob_sha1": "698dbdd0eca3ca7ceb072ecf4a7c06075081bb2b",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_labyrinth_ruins_entrance.webp",
+      "blob_sha1": "299d833e76da9e10349c4ff23906ed1c5055b830",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_monument_of_life_chapel.webp",
+      "blob_sha1": "608be6f6222ad9e9eb6436185b6cfe17560b7c28",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/landmark_teleport_gate_arch.webp",
+      "blob_sha1": "8584733258fa26a7b97ab6c82f261ddb616d7f7f",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_ancient_gargoyle.webp",
+      "blob_sha1": "d289f2042f7b8f62eaed829e0fe552a3e2ea06b6",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_armored_cave_spider.webp",
+      "blob_sha1": "31d36122241e9e0c48a22d33e71eb8e0faaf6372",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_canyon_wyvern.webp",
+      "blob_sha1": "a74236b6765c7947fb953aaf4f54a5ae4e3bfe41",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_crab.webp",
+      "blob_sha1": "f2ef2e80be9a1d86ee1597815bd2cd3f196693e3",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_crab_sheet.webp",
+      "blob_sha1": "d56bed129f5a46864c0052ea6ac1873a945b776f",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_dark_elf_swordswoman.webp",
+      "blob_sha1": "4b97505abdeb729969267415edfd8ec85c9694cc",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_frenzied_boar.webp",
+      "blob_sha1": "7ee8c5f0bc065041f1d3342ed8f1cdf574f5065d",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_goblin.webp",
+      "blob_sha1": "9e772ac287fd9d0448db002f59046fcf4be9c3e9",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_goblin_raider.webp",
+      "blob_sha1": "7d4e840815b5578f3365667ec3052a3474ccc7e4",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_goblin_sheet.webp",
+      "blob_sha1": "7e1c9dbf7b374de17fed0a07da454beee98bab6f",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_labyrinth_skeleton_swordsman.webp",
+      "blob_sha1": "11b3c2b2b6b167eda4cb0c69d69373488c96582b",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_living_heavy_knight.webp",
+      "blob_sha1": "05975e3cd7022f931aa27af6bc0cc15ab6dcab6b",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_lockguard.webp",
+      "blob_sha1": "1ccd3210d19cb2319497bafd6ec7d3b40734acc3",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_lockguard_sheet.webp",
+      "blob_sha1": "a9bf395af343aeae71545335e07be26907bde98d",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_maneater_flytrap.webp",
+      "blob_sha1": "cef3c304bf763e7b19fce4fcdac8bc3e585b19ef",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_perch.webp",
+      "blob_sha1": "4d62b3140dca9036609aec480aa4651b5d39d1b9",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_perch_sheet.webp",
+      "blob_sha1": "b1d052e3bb94f0f0670a3ef3136b118c67c1f81c",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_reedshade_wolf.webp",
+      "blob_sha1": "1e91d5970114b40759199c1a5f39eb213fc68313",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_reedshade_wolf_sheet.webp",
+      "blob_sha1": "83e8ccffca9f5e07dd62af17ac334ed001c05971",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/monster_wasteland_dire_wolf.webp",
+      "blob_sha1": "7c523a04358c7eed48dd85ea539c97afd2498879",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/npc_assault_light_knight.webp",
+      "blob_sha1": "b11b6a9ce9ee24e96042c429a3977fb801a30aec",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/npc_female_blacksmith_classic.webp",
+      "blob_sha1": "6cf36223ab5079fa8fb2b6b3972003b3a2a842ae",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/npc_female_blacksmith_lisbeth.webp",
+      "blob_sha1": "f2d256b22baa51bbda7326391c60b48fbea6b313",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/npc_intel_ranger.webp",
+      "blob_sha1": "7ea10518a812a96b1116e790023b09b86d481b3d",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/npc_kob_shield_guard.webp",
+      "blob_sha1": "7a3adcf6d59f6a510c092796118f949dc0263605",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/npc_potion_crystal_merchant.webp",
+      "blob_sha1": "47ecbc457236a80fdfbd45be744511fa226803f6",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/npc_town_gate_guard.webp",
+      "blob_sha1": "830e0dd290aa64e239141d655ed0ed35d7ef8405",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/prop_guild_quest_board.webp",
+      "blob_sha1": "6a0a9287e90e0aa643a4740bee3f1b3f2f363ff5",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/prop_labyrinth_iron_chest_closed.webp",
+      "blob_sha1": "66576fa165012723e2d91bc193b71d5788225638",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/prop_labyrinth_iron_chest_open.webp",
+      "blob_sha1": "582830cc3284a0ee13fe2ddfe81f6f2b18a47493",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/prop_polyhedron_crystal.webp",
+      "blob_sha1": "441f0a653fbe8bde58ebdb8e0e9fe6ba26bd51f6",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/weapon_agil_heavy_battleaxe.webp",
+      "blob_sha1": "768a0e9963eacf7d1baaed9c5b92f0ad0d270153",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/weapon_dark_repulser_dragon_sword.webp",
+      "blob_sha1": "7f458f6b5a8efdec105a3068d35146eb7de74023",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/weapon_elucidator_obsidian_sword.webp",
+      "blob_sha1": "830b16e45bc76a3e155b235ec52163aaa5884e0c",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/weapon_klein_crimson_katana.webp",
+      "blob_sha1": "889f4c8f086ee3fcdf30e40d54ce9048a5ebb447",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/weapon_lambent_light_rapier.webp",
+      "blob_sha1": "d52a19e7b06c84352d3dc59216a50fa5bb0cab56",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/previews/weapon_liberator_paladin_shield.webp",
+      "blob_sha1": "686d660cc233d4f7261fa32dd5626d3f592a7003",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/props/prop_guild_quest_board.glb",
+      "blob_sha1": "3bdd3578f2f68e3c8267c7748dfb483ff29f6239",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/props/prop_labyrinth_iron_chest_closed.glb",
+      "blob_sha1": "c0373fa4d20d5130f2baa3f71895bf47cec272e9",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/props/prop_labyrinth_iron_chest_open.glb",
+      "blob_sha1": "b528c102d2e95752bab291490c805f7d6980aaa1",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/props/prop_polyhedron_crystal.glb",
+      "blob_sha1": "1e1cc7f6a0e3cc8c079222f28e7347dcb333bc9f",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/rig-loader.js",
+      "blob_sha1": "bf9d7d85b72f5029185f569112f37cbc62ea0a81",
+      "scan": "text",
+      "lines": 488
+    },
+    {
+      "path": "docs/shared/models/weapons/weapon_agil_heavy_battleaxe.glb",
+      "blob_sha1": "5c02063d7a9801d5ffa5c836bdfc768a3c57b603",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/weapons/weapon_dark_repulser_dragon_sword.glb",
+      "blob_sha1": "a205c27afa503b1e1a4fccdfc8d9bf4feb933f5f",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/weapons/weapon_elucidator_obsidian_sword.glb",
+      "blob_sha1": "1820be74c552dae947141e060547d229b1de3b55",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/weapons/weapon_klein_crimson_katana.glb",
+      "blob_sha1": "6c1dcac77610e48011ded80f74e2795a56078fe5",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/weapons/weapon_lambent_light_rapier.glb",
+      "blob_sha1": "d3988992f01c2ab87018932fb5f96e451239ae68",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/models/weapons/weapon_liberator_paladin_shield.glb",
+      "blob_sha1": "904d0787a0fa873ea489e113b0cd257b00df50d0",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/sky/CREDITS.md",
+      "blob_sha1": "6d174af370d87d081a54763d12359250ada48509",
+      "scan": "text",
+      "lines": 18
+    },
+    {
+      "path": "docs/shared/sky/README.md",
+      "blob_sha1": "693a4d96895caa73b7b00e0108e72ccccd29060a",
+      "scan": "text",
+      "lines": 89
+    },
+    {
+      "path": "docs/shared/sky/constellations/earth-reference.json",
+      "blob_sha1": "7add0a2a1d086992029bc28369c331f292fb9084",
+      "scan": "text",
+      "lines": 20
+    },
+    {
+      "path": "docs/shared/sky/constellations/floor-080.sample.json",
+      "blob_sha1": "eb55485a2ea5a33f6c7f60a1d899e4a3b306db31",
+      "scan": "text",
+      "lines": 25
+    },
+    {
+      "path": "docs/shared/sky/data/bsc5.bin",
+      "blob_sha1": "63d1736963ec41b1d93fd09d7a2baa36864acb07",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-005.json",
+      "blob_sha1": "518e7ae75762567401fb0a16e4091f7a834b1f02",
+      "scan": "text",
+      "lines": 100
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-007.json",
+      "blob_sha1": "3f510a59070a1d11011e5e2d37e82b8963119192",
+      "scan": "text",
+      "lines": 38
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-019.json",
+      "blob_sha1": "2bed32f0c24c2c1f188cc08f2cc60f4f6f05048a",
+      "scan": "text",
+      "lines": 20
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-020.json",
+      "blob_sha1": "d247a0c703e953cbc22a76bbbdd66db343fff39f",
+      "scan": "text",
+      "lines": 100
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-022.json",
+      "blob_sha1": "7e80d1629c282f95cad9945922c6c2d7775bde36",
+      "scan": "text",
+      "lines": 39
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-032.json",
+      "blob_sha1": "0815c18c85f6cc196a150d8cada6eba4624fa9f1",
+      "scan": "text",
+      "lines": 49
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-055.json",
+      "blob_sha1": "8fbea2b4128388adf12fa994d693be6d51e7584b",
+      "scan": "text",
+      "lines": 57
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-068.json",
+      "blob_sha1": "8efaf5b51e5bb10f1e668e42a488cb461ae36250",
+      "scan": "text",
+      "lines": 62
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-080.json",
+      "blob_sha1": "c16c1fa8a904340865fe0be8d97039e87ce96ba5",
+      "scan": "text",
+      "lines": 50
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-088.json",
+      "blob_sha1": "df2e32309c3e36de5e71ff8bf4f23fb385f8bef3",
+      "scan": "text",
+      "lines": 44
+    },
+    {
+      "path": "docs/shared/sky/presets/floor-100.json",
+      "blob_sha1": "19d2bc523babdd9d8debbc2766091f6b4171b031",
+      "scan": "text",
+      "lines": 55
+    },
+    {
+      "path": "docs/shared/sky/presets/index.json",
+      "blob_sha1": "a25b7683be7b90cba8674f11795d086aa499c61a",
+      "scan": "text",
+      "lines": 3
+    },
+    {
+      "path": "docs/shared/sky/screenshots/compare-earth-vs-aincrad.webp",
+      "blob_sha1": "d5771f8b9c663a3795f5d5c0b30c0c791c204cb3",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/sky/screenshots/f068-locked-night-at-noon.webp",
+      "blob_sha1": "e512c82d7206bf998ff01ecf532e9028e9809227",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/sky/screenshots/f080-blocked-area.webp",
+      "blob_sha1": "cbacbb91fd18dcdceb23b81aea824fd125f608a3",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/sky/screenshots/f088-aurora-night.webp",
+      "blob_sha1": "c248abed07580a0f09ed3cbfcfb2ea96eb74ddee",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/sky/screenshots/sun-and-moon.webp",
+      "blob_sha1": "f83f40b418a43641683255706d76bc7d9e729eec",
+      "scan": "path_only"
+    },
+    {
+      "path": "docs/shared/sky/sky-core.js",
+      "blob_sha1": "f6a85c22e3a78cf25c298b8458c93bbcaf3b49bc",
+      "scan": "text",
+      "lines": 753
+    },
+    {
+      "path": "docs/shared/sky/sky-preset.schema.json",
+      "blob_sha1": "9323fb16c27a5d0114e8f1c5af9919d228f3baa0",
+      "scan": "text",
+      "lines": 431
+    },
+    {
+      "path": "docs/shared/sky/sky-render.js",
+      "blob_sha1": "8c6d0344392abde785a0e7e4eb7f18bfd9323d62",
+      "scan": "text",
+      "lines": 1163
+    },
+    {
+      "path": "lore/CONFLICT_AND_EDIT_POLICY.md",
+      "blob_sha1": "7b7d0bae4adf331859db3e32d7bcbf05c08f0040",
+      "scan": "text",
+      "lines": 54
+    },
+    {
+      "path": "lore/CROSS_FLOOR_THREADS.md",
+      "blob_sha1": "d74606ab36c21ebf7358074aad58c5559bc1cb8d",
+      "scan": "text",
+      "lines": 57
+    },
+    {
+      "path": "lore/NARRATIVE_CRAFT_STANDARD.md",
+      "blob_sha1": "940f43b05e96c6b90edad88a62e2364d95e10133",
+      "scan": "text",
+      "lines": 53
+    },
+    {
+      "path": "lore/STRATA_BIBLE.md",
+      "blob_sha1": "776c0c21c44a0a7911005793cc55642a26b67e4e",
+      "scan": "text",
+      "lines": 42
+    },
+    {
+      "path": "lore/TIMELINE.md",
+      "blob_sha1": "12969cbbdda89f472dcae5f5a8e1e538a45b0ac3",
+      "scan": "text",
+      "lines": 34
+    },
+    {
+      "path": "lore/world-charter.md",
+      "blob_sha1": "0432c4e4c67c233a9429f4b2cd4be42955fa4ed6",
+      "scan": "text",
+      "lines": 28
+    },
+    {
+      "path": "systems/CORE_MECHANICS_SPEC.md",
+      "blob_sha1": "37b1036bb44ee87579e704d3700b17a03f8dc9ee",
+      "scan": "text",
+      "lines": 122
+    },
+    {
+      "path": "systems/bosses/README.md",
+      "blob_sha1": "e9d9db11a74a392e20292e587a60e6af99e65f6c",
+      "scan": "text",
+      "lines": 10
+    },
+    {
+      "path": "systems/cardinal/CONVERSION.md",
+      "blob_sha1": "2620610459473cc4395402ec87245871f2399e8b",
+      "scan": "text",
+      "lines": 146
+    },
+    {
+      "path": "systems/cardinal/README.md",
+      "blob_sha1": "9b3832cf0dd5769b894a6fd20e612cd40d86eefe",
+      "scan": "text",
+      "lines": 54
+    },
+    {
+      "path": "systems/cardinal/UPSTREAM.json",
+      "blob_sha1": "bd54bd4e72a0de99e3708a8b8b537d1ce8617f37",
+      "scan": "text",
+      "lines": 94
+    },
+    {
+      "path": "systems/cardinal/convert_floors.py",
+      "blob_sha1": "ac882584ece66cf4c737223a01ee8db496dedf53",
+      "scan": "text",
+      "lines": 577
+    },
+    {
+      "path": "systems/cardinal/seed/LICENSE",
+      "blob_sha1": "05e407f880fdea0261df09c511eac89de20bfdd5",
+      "scan": "text",
+      "lines": 34
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/SKILL.md",
+      "blob_sha1": "bce9a183595027d4027294ba3e8fff78ae2be19f",
+      "scan": "text",
+      "lines": 264
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/contributing.md",
+      "blob_sha1": "57b9114960ac721e562d266bf88f5766d483171c",
+      "scan": "text",
+      "lines": 187
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/engine-turns.md",
+      "blob_sha1": "a1be27ba106b9a5920faab8f29c36aaa1fb7d74a",
+      "scan": "text",
+      "lines": 291
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/mcp.md",
+      "blob_sha1": "cc1ba727e1da144f91107ccd89dff7ec186aa25b",
+      "scan": "text",
+      "lines": 192
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/memory-and-saves.md",
+      "blob_sha1": "c3055476571e512e0ece42cc28983940a7dd6ee6",
+      "scan": "text",
+      "lines": 396
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/models.md",
+      "blob_sha1": "4215aa18447f5ba4ab39c9ed54f7e810217bbb9c",
+      "scan": "text",
+      "lines": 325
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/personas-and-probe.md",
+      "blob_sha1": "ccbc56ca6d2846acba870a1e36ab9e838ea00c17",
+      "scan": "text",
+      "lines": 246
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/sdk-api.md",
+      "blob_sha1": "d94218e5920e4765bb9db84359ed81dc39cc273e",
+      "scan": "text",
+      "lines": 335
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/server-and-docker.md",
+      "blob_sha1": "f9ba4c3369bdbc51af0476a1453cbce2429abc4f",
+      "scan": "text",
+      "lines": 363
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/validation-errors.md",
+      "blob_sha1": "7c9fe9f3a71eaa5055235d47995af7abcf450153",
+      "scan": "text",
+      "lines": 283
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/references/world-pack-format.md",
+      "blob_sha1": "18cc1ec2b00c70110d098fb6135dffbb82b52b46",
+      "scan": "text",
+      "lines": 334
+    },
+    {
+      "path": "systems/cardinal/seed/kernel/skills/the-seed-kernel/scripts/new_zone.py",
+      "blob_sha1": "3d92b4a9a00822a8fc4c3e5924aaacf287f8f85d",
+      "scan": "text",
+      "lines": 131
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/.gitignore",
+      "blob_sha1": "69347f8890d59a4ea415fc747074cf7c148b4a65",
+      "scan": "text",
+      "lines": 5
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/INVARIANTS.md",
+      "blob_sha1": "8ad56ce1b31f08933d41865c6d3da9cee1385768",
+      "scan": "text",
+      "lines": 415
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/README.md",
+      "blob_sha1": "b9d6174403fb8bf5715a621f23f7b9eee1d38c85",
+      "scan": "text",
+      "lines": 211
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/check_install.sh",
+      "blob_sha1": "1c900bfb53b2ba04c47655bacf3639043e9dbc9b",
+      "scan": "text",
+      "lines": 222
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/dev-install.ps1",
+      "blob_sha1": "e6eea267ddbe46f69f3c50494fb2bda774a38f17",
+      "scan": "text",
+      "lines": 21
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/dev-install.sh",
+      "blob_sha1": "cfb8765a7c8cc5e04f4a3c558ff0efc60bae9101",
+      "scan": "text",
+      "lines": 23
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/the-seed/pyproject.toml",
+      "blob_sha1": "e9f21f2ab250ccfa227ea9e651d0f42fce7a76a1",
+      "scan": "text",
+      "lines": 30
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/the-seed/src/theseed/cli/__init__.py",
+      "blob_sha1": "919d07a76dbc751bd37be68d3f20b1aaae5b4d83",
+      "scan": "text",
+      "lines": 19
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/the-seed/src/theseed/cli/__main__.py",
+      "blob_sha1": "f4f98c3dd9bdcfb6aee29785790122f9cff47449",
+      "scan": "text",
+      "lines": 8
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/the-seed/src/theseed/cli/commands.py",
+      "blob_sha1": "97380a466d7bf4763291546e17bdc54f433bec29",
+      "scan": "text",
+      "lines": 184
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/the-seed/src/theseed/cli/runtime.py",
+      "blob_sha1": "4ff8353036079ba77f8aed7c8a6fe932caa92c39",
+      "scan": "text",
+      "lines": 714
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/the-seed/src/theseed/cli/signals.py",
+      "blob_sha1": "57288b66897e327f7cf6437612c9cef19a9d1a28",
+      "scan": "text",
+      "lines": 41
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/the-seed/src/theseed/cli/streams.py",
+      "blob_sha1": "e80c1c2a3c5b7584072136f48ef5e7109ac6a382",
+      "scan": "text",
+      "lines": 38
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/pyproject.toml",
+      "blob_sha1": "f607cb9bccec23b2614745b9258ddeb18b295236",
+      "scan": "text",
+      "lines": 15
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/__init__.py",
+      "blob_sha1": "517eeca5d02afb0e78dd9cb08cf5afd53b3e8727",
+      "scan": "text",
+      "lines": 30
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/errors.py",
+      "blob_sha1": "72268f05409083060e2bf4213d7d08b6400db69d",
+      "scan": "text",
+      "lines": 55
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/ids.py",
+      "blob_sha1": "b583728a86d19d2892b49bbf9bdcaa73c1045069",
+      "scan": "text",
+      "lines": 9
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/limits.py",
+      "blob_sha1": "1ff05ba1d49c2e095708ec5b055522fa3afed3f0",
+      "scan": "text",
+      "lines": 173
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/numeric.py",
+      "blob_sha1": "571daa096a3f2c3bf5d2a995feb4ec1a46310afb",
+      "scan": "text",
+      "lines": 54
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/sections.py",
+      "blob_sha1": "5c06812daefd4052f77fe176f6a1da22d0c2a8a6",
+      "scan": "text",
+      "lines": 34
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/text.py",
+      "blob_sha1": "192c91dc3b631fbf79187c3a788ebce887236f20",
+      "scan": "text",
+      "lines": 275
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-core/src/theseed/core/types.py",
+      "blob_sha1": "38c6116ee5165d174b8466893b893bd81b387fba",
+      "scan": "text",
+      "lines": 126
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/pyproject.toml",
+      "blob_sha1": "1a2934ecba3fac934e4808aab1b34640329bb3e1",
+      "scan": "text",
+      "lines": 17
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/src/theseed/fs/__init__.py",
+      "blob_sha1": "27b5cb98882f014d5b4f0dbd01099bb209985962",
+      "scan": "text",
+      "lines": 26
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/src/theseed/fs/_posix.py",
+      "blob_sha1": "e8a96cac144241349ef22ea8319e06824c6ef64b",
+      "scan": "text",
+      "lines": 134
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/src/theseed/fs/_windows.py",
+      "blob_sha1": "657414978cdabfcc67fa4cd2e018965c6245d5ba",
+      "scan": "text",
+      "lines": 838
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/src/theseed/fs/access.py",
+      "blob_sha1": "cd280a5196d3bec3e41ef33920f71551eadd6daa",
+      "scan": "text",
+      "lines": 569
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/src/theseed/fs/reports.py",
+      "blob_sha1": "0f529c5ca6689feadc0d12d1d3f3ddbb5c397e5b",
+      "scan": "text",
+      "lines": 332
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/src/theseed/fs/saves.py",
+      "blob_sha1": "8b868f0eb9a3b6848fba66a9296d54e0414b4345",
+      "scan": "text",
+      "lines": 680
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-fs/src/theseed/fs/scratch.py",
+      "blob_sha1": "6250fdb0ceff5fa201fb225708c1e85c629b03a3",
+      "scan": "text",
+      "lines": 610
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/pyproject.toml",
+      "blob_sha1": "9de88df87fbea2c904b84e668a4f0cad6509db76",
+      "scan": "text",
+      "lines": 17
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/__init__.py",
+      "blob_sha1": "6d289a6037f11b9730d6f6eb144d393b74d0bb89",
+      "scan": "text",
+      "lines": 51
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/adapters.py",
+      "blob_sha1": "a554350528739e2d446f0ff4d3916ddc2e690623",
+      "scan": "text",
+      "lines": 155
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/client.py",
+      "blob_sha1": "073b9e476d69760d1955a1fa086b71866d2a46b4",
+      "scan": "text",
+      "lines": 768
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/contracts.py",
+      "blob_sha1": "9c40584573dcbc60a8ca619c41bce323b3c237a4",
+      "scan": "text",
+      "lines": 164
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/decision.py",
+      "blob_sha1": "97e877be6c3256ed8a704ee57a7e18fdc341a723",
+      "scan": "text",
+      "lines": 472
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/fakes.py",
+      "blob_sha1": "492baca1b942b5d347f7b10b09e2a14890a3bfc9",
+      "scan": "text",
+      "lines": 199
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/models.py",
+      "blob_sha1": "3f2ee4ddc09a6b87978839db6edc13bfad96c851",
+      "scan": "text",
+      "lines": 231
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-llm/src/theseed/llm/replies.py",
+      "blob_sha1": "58dba782d791cea4cb5f59b78fa0d692e940b24a",
+      "scan": "text",
+      "lines": 200
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-mcp/pyproject.toml",
+      "blob_sha1": "9a97d0335b1e231994772ef73bbb81cecd074cea",
+      "scan": "text",
+      "lines": 20
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-mcp/src/theseed/mcp/__init__.py",
+      "blob_sha1": "a6ecacc8d9b30a63a2e0b75d3e6507ae9fd92760",
+      "scan": "text",
+      "lines": 11
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-mcp/src/theseed/mcp/stdio.py",
+      "blob_sha1": "267ba617d614c9cc5b8eb8994a65114062952758",
+      "scan": "text",
+      "lines": 499
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-mcp/src/theseed/mcp/termination.py",
+      "blob_sha1": "e5a19239b94e82da631f2095360d5e9e74dbc1b7",
+      "scan": "text",
+      "lines": 65
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-mcp/src/theseed/mcp/tools.py",
+      "blob_sha1": "4706af056d80070059ef81102ebc42f2ccb579cf",
+      "scan": "text",
+      "lines": 1150
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-memory/pyproject.toml",
+      "blob_sha1": "1d17a7612d81e59626b2016b17e09d950a372824",
+      "scan": "text",
+      "lines": 18
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-memory/src/theseed/memory/__init__.py",
+      "blob_sha1": "cda70751c23b9643fd530b42f252c40a8dc5f095",
+      "scan": "text",
+      "lines": 37
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-memory/src/theseed/memory/consolidation.py",
+      "blob_sha1": "59b0bca11542435c928f07342b7d9977f44eed81",
+      "scan": "text",
+      "lines": 585
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-memory/src/theseed/memory/events.py",
+      "blob_sha1": "b3cfc023ee76fbcab4685e9f8e9ace1b3fa50aed",
+      "scan": "text",
+      "lines": 291
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-memory/src/theseed/memory/policy.py",
+      "blob_sha1": "ae5d8e7ca6d073fb0f5114e51f5612672b398e06",
+      "scan": "text",
+      "lines": 134
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-memory/src/theseed/memory/ranking.py",
+      "blob_sha1": "be1e39cb08f7b295ee55e075eefeae2ece2b887e",
+      "scan": "text",
+      "lines": 155
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-memory/src/theseed/memory/stores.py",
+      "blob_sha1": "9d8a2fb0c1a42e36283263cc870bffdafa188c27",
+      "scan": "text",
+      "lines": 1256
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-nexus/pyproject.toml",
+      "blob_sha1": "3b8b6f641fef211a2f85209f3185335ac3a91ade",
+      "scan": "text",
+      "lines": 17
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-nexus/src/theseed/nexus/__init__.py",
+      "blob_sha1": "ba17150df8faef39d8e2181bcb5fd1625d3111c5",
+      "scan": "text",
+      "lines": 16
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-nexus/src/theseed/nexus/convert.py",
+      "blob_sha1": "5944968960be5ba1dc4a0d3ed8c255ad2c65d8f9",
+      "scan": "text",
+      "lines": 186
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-nexus/src/theseed/nexus/rules.py",
+      "blob_sha1": "aa4857842c83fe8da7969503636b40dd3899b852",
+      "scan": "text",
+      "lines": 168
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-pack/pyproject.toml",
+      "blob_sha1": "b810c2cac6fc8dd1b4bf6c125d7084766f9a471c",
+      "scan": "text",
+      "lines": 19
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-pack/src/theseed/pack/__init__.py",
+      "blob_sha1": "b31608df4c3a2967ba330775f695a1739be3a74b",
+      "scan": "text",
+      "lines": 22
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-pack/src/theseed/pack/analysis.py",
+      "blob_sha1": "cda88b686b752e354a2b263c9b03ed887c28e95b",
+      "scan": "text",
+      "lines": 275
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-pack/src/theseed/pack/auditing.py",
+      "blob_sha1": "837868d0a3e5b27377e7dbf565af9f6ba011d50d",
+      "scan": "text",
+      "lines": 254
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-pack/src/theseed/pack/fields.py",
+      "blob_sha1": "24619a8523a5833db3969833029f97a266614fc4",
+      "scan": "text",
+      "lines": 166
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-pack/src/theseed/pack/loader.py",
+      "blob_sha1": "672d71b451747444535c6e909b0bcf459823d926",
+      "scan": "text",
+      "lines": 748
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-pack/src/theseed/pack/yaml_loader.py",
+      "blob_sha1": "624d43783ecbd70045835e3357a94f0621f16216",
+      "scan": "text",
+      "lines": 176
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-probe/pyproject.toml",
+      "blob_sha1": "b7bec20d8994dc66f88e711c00389b8889c6ecae",
+      "scan": "text",
+      "lines": 22
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-probe/src/theseed/probe/__init__.py",
+      "blob_sha1": "1151477af4f2c089f4758addc1f3f0292aa13763",
+      "scan": "text",
+      "lines": 15
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-probe/src/theseed/probe/boundary.py",
+      "blob_sha1": "def496cc3c8b9e3218c0054a795a24b199c6d4f7",
+      "scan": "text",
+      "lines": 917
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-session/pyproject.toml",
+      "blob_sha1": "4f07a1f88e00ff28420abc17542cb96e38de5ae0",
+      "scan": "text",
+      "lines": 21
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-session/src/theseed/session/__init__.py",
+      "blob_sha1": "14441346e60dc4e6a9f734212d9b7fdfe87bb18e",
+      "scan": "text",
+      "lines": 26
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-session/src/theseed/session/engine.py",
+      "blob_sha1": "d4448988458882705e006a58f1821d599d1372f6",
+      "scan": "text",
+      "lines": 614
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-session/src/theseed/session/gate.py",
+      "blob_sha1": "c1f93f06f57e3591dc84c629706cbaed8962a966",
+      "scan": "text",
+      "lines": 182
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-session/src/theseed/session/memory.py",
+      "blob_sha1": "c0d42a816c8862d4269cb838b5e469c07b8be7cc",
+      "scan": "text",
+      "lines": 160
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-session/src/theseed/session/prompts.py",
+      "blob_sha1": "fd98c22f48b8a37f567f572899312750401d6961",
+      "scan": "text",
+      "lines": 185
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-session/src/theseed/session/save.py",
+      "blob_sha1": "13fd6bac69d6711122b5ba7f18319d05918819b9",
+      "scan": "text",
+      "lines": 221
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-world/pyproject.toml",
+      "blob_sha1": "f96ebe8cd88cfa12a72fa4e757b2d2ee05afe12e",
+      "scan": "text",
+      "lines": 18
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-world/src/theseed/world/__init__.py",
+      "blob_sha1": "1fa5cbf003ea0ff89b9b5e551795f5c3e5823951",
+      "scan": "text",
+      "lines": 19
+    },
+    {
+      "path": "systems/cardinal/seed/sdk/python/theseed-world/src/theseed/world/state.py",
+      "blob_sha1": "3c676db1043497140f102e260e85f5cfb3ef4272",
+      "scan": "text",
+      "lines": 258
+    },
+    {
+      "path": "systems/cardinal/sync_seed.py",
+      "blob_sha1": "6afcb5b60e85df6c208c33d37e6927bef16a8ec6",
+      "scan": "text",
+      "lines": 113
+    },
+    {
+      "path": "systems/cardinal/test_convert_floors.py",
+      "blob_sha1": "6d3e64fddf20c711edc102efe9932e654c990d58",
+      "scan": "text",
+      "lines": 451
+    },
+    {
+      "path": "systems/characters/README.md",
+      "blob_sha1": "c9bfb9e935291def55720321d57544eafdc214c7",
+      "scan": "text",
+      "lines": 31
+    },
+    {
+      "path": "systems/combat/README.md",
+      "blob_sha1": "96430a73b7fa0146fc2e6bdca0f57a9139daec87",
+      "scan": "text",
+      "lines": 40
+    },
+    {
+      "path": "systems/creature-catalog/README.md",
+      "blob_sha1": "aa7b7ae8208d94916c02c8fbf8b8770b16f5085e",
+      "scan": "text",
+      "lines": 61
+    },
+    {
+      "path": "systems/creatures/README.md",
+      "blob_sha1": "990d695e9b2bba611cf9dc5451e5cb9064346501",
+      "scan": "text",
+      "lines": 104
+    },
+    {
+      "path": "systems/creatures/creature.schema.json",
+      "blob_sha1": "392f3a70e89db4a9d84157aa6921d970be6b8462",
+      "scan": "text",
+      "lines": 120
+    },
+    {
+      "path": "systems/creatures/examples/test_ruin_sentinel.json",
+      "blob_sha1": "414faebc4521b62d9d519c1519f521e14a3425e5",
+      "scan": "text",
+      "lines": 23
+    },
+    {
+      "path": "systems/creatures/requirements.txt",
+      "blob_sha1": "741282a9305255ccdc02c2603a0ccf6a191ba521",
+      "scan": "text",
+      "lines": 3
+    },
+    {
+      "path": "systems/guilds/README.md",
+      "blob_sha1": "b8d2373bdf932781ad37f0e31654b1f059bffa8c",
+      "scan": "text",
+      "lines": 23
+    },
+    {
+      "path": "systems/integration/README.md",
+      "blob_sha1": "89e967d77bf2bd155dfd6be807f2b514ffd70415",
+      "scan": "text",
+      "lines": 188
+    },
+    {
+      "path": "systems/items/README.md",
+      "blob_sha1": "0198eda1c85fa97905c644af4d1c2ec7639544f9",
+      "scan": "text",
+      "lines": 33
+    },
+    {
+      "path": "systems/items/WEAPONS_AND_GEAR_SPEC.md",
+      "blob_sha1": "333f2b147d3c4b8649c44b4d5998a356e8ec66c1",
+      "scan": "text",
+      "lines": 65
+    },
+    {
+      "path": "systems/progression-curve.yaml",
+      "blob_sha1": "53f276ebaff95ab1526e56c0e764adf7e6cf6ae4",
+      "scan": "text",
+      "lines": 123
+    },
+    {
+      "path": "systems/save-schema.json",
+      "blob_sha1": "a111c010e7c3f7d6f01bace109832014c72b6abc",
+      "scan": "text",
+      "lines": 100
+    },
+    {
+      "path": "systems/skills/README.md",
+      "blob_sha1": "73da44e2b551f24b32ac3c6cef9f06c6894ab163",
+      "scan": "text",
+      "lines": 22
+    },
+    {
+      "path": "systems/skills/sword-skills/horizontal-square.md",
+      "blob_sha1": "c89b49e29af2b74bcef5525c5edf7f9899ea0950",
+      "scan": "text",
+      "lines": 55
+    },
+    {
+      "path": "systems/skills/sword-skills/horizontal.md",
+      "blob_sha1": "1fc2a5e1603a1ace7546d623fc9f23cf20ad11b5",
+      "scan": "text",
+      "lines": 45
+    },
+    {
+      "path": "systems/skills/sword-skills/linear.md",
+      "blob_sha1": "0b97ea7b008bbb9eca89eba46fa2f78bbbd2e1c2",
+      "scan": "text",
+      "lines": 51
+    },
+    {
+      "path": "systems/skills/sword-skills/rage-spike.md",
+      "blob_sha1": "5dd72b36136cd1c5a3d7b3eeef42c08ea41399ba",
+      "scan": "text",
+      "lines": 45
+    },
+    {
+      "path": "systems/skills/sword-skills/shooting-star.md",
+      "blob_sha1": "44a72ff41737e61a7b731367d4a3173271cc080f",
+      "scan": "text",
+      "lines": 51
+    },
+    {
+      "path": "systems/skills/sword-skills/slant.md",
+      "blob_sha1": "f988bd88da2edcf9814b8e78f1a0a6ea7dbd221a",
+      "scan": "text",
+      "lines": 45
+    },
+    {
+      "path": "systems/skills/sword-skills/sonic-leap.md",
+      "blob_sha1": "45b5c50e9598edec0a733e52f019d3be10132348",
+      "scan": "text",
+      "lines": 51
+    },
+    {
+      "path": "systems/skills/sword-skills/star-splash.md",
+      "blob_sha1": "461a49d10d5654acf0f89ea3c8a63f99a81f1f4a",
+      "scan": "text",
+      "lines": 59
+    },
+    {
+      "path": "systems/skills/sword-skills/vertical-arc.md",
+      "blob_sha1": "37fea37a64b12e2ad79f792401b6c3e954941c20",
+      "scan": "text",
+      "lines": 45
+    },
+    {
+      "path": "systems/skills/sword-skills/vertical-square.md",
+      "blob_sha1": "17929a3696f2138ed02361ca41261bbdea7370e1",
+      "scan": "text",
+      "lines": 45
+    },
+    {
+      "path": "templates/audio-template.md",
+      "blob_sha1": "f34d88fe636ddc262f22f257acff1e30e259d014",
+      "scan": "text",
+      "lines": 26
+    },
+    {
+      "path": "templates/boss-template.md",
+      "blob_sha1": "ab902907e94d232edfad1a01ff0469446da4b4cf",
+      "scan": "text",
+      "lines": 41
+    },
+    {
+      "path": "templates/character-template.md",
+      "blob_sha1": "8840ad02c4cbcf76125987702ab20bed276c428a",
+      "scan": "text",
+      "lines": 35
+    },
+    {
+      "path": "templates/environment-template.yaml",
+      "blob_sha1": "b2a6e762303d03a759b0c27ebbe53f5370e24fd9",
+      "scan": "text",
+      "lines": 54
+    },
+    {
+      "path": "templates/floor-template.md",
+      "blob_sha1": "9f1f94ef54ce77243ab9837785c61d40d02b5674",
+      "scan": "text",
+      "lines": 46
+    },
+    {
+      "path": "templates/guild-template.md",
+      "blob_sha1": "24818546bef0818df2dd9e53186afa9e1a9ea4f9",
+      "scan": "text",
+      "lines": 26
+    },
+    {
+      "path": "templates/item-template.md",
+      "blob_sha1": "69167c42d61e6bac3603c5c565137f434a55c942",
+      "scan": "text",
+      "lines": 28
+    },
+    {
+      "path": "templates/quest-template.md",
+      "blob_sha1": "f46cef7ae4c5a113e918627468e8e7fc65864d15",
+      "scan": "text",
+      "lines": 37
+    },
+    {
+      "path": "templates/skill-template.md",
+      "blob_sha1": "e7080a67e4fc4c1d73b41dd73115f48909deea8d",
+      "scan": "text",
+      "lines": 25
+    }
+  ]
+}
